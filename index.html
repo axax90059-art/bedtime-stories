@@ -6,455 +6,377 @@
 <title>晚安故事屋</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: tender, hushed, a parent whispering at the bedside
-   IDEA: a picture book read by moonlight on a shelf beside the bed
-   PICTURE: layered night hills, a glowing moon, a lit cottage window
-   COLOUR and TYPE: indigo night, moon gold, soft coral accent; LXGW WenKai + Noto Sans TC
-   LAYOUT: scene band, then a shelf of story spines-as-tiles, full-screen reader with swipe pages */
-:root{color-scheme:dark;--bg:#121735;--bg2:#1b2250;--card:#222a5e;--ink:#f3eedf;--soft:#b9b6d3;--moon:#ffe39a;--coral:#ff9e80;--line:rgba(255,255,255,.12)}
+/* VOICE: hushed bedtime, big and simple enough for a sleepy parent with one hand
+   IDEA: a nightlight shelf of picture books
+   PICTURE: big coloured book tiles; reader is one big page with one big button
+   COLOUR and TYPE: indigo night, moon gold, coral; LXGW WenKai
+   LAYOUT: big random button, 3 tabs, search, tiles; reader = text + prev / play / next */
+:root{color-scheme:dark;--bg:#121735;--bg2:#1c2352;--ink:#f3eedf;--soft:#b9b6d3;--moon:#ffe39a;--coral:#ff9e80;--line:rgba(255,255,255,.14)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.wk{font-family:"LXGW WenKai TC","Noto Sans TC",serif}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
-.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.hero{position:relative;background:linear-gradient(#0c1030,#1b2250 70%);overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center}
-.hero h1{font-size:clamp(38px,6vw,56px);line-height:1.05;margin:0 0 12px;text-wrap:balance;color:var(--moon)}
-.hero p{color:var(--soft);margin:0 0 22px;max-width:30em}
-.scene{width:100%;aspect-ratio:16/10;display:block}
-.btns{display:flex;flex-wrap:wrap;gap:10px}
-.btn{min-height:46px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
-.btn.main{background:var(--moon);color:#1b1a33;border:0;font-weight:500}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
-.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-h2{font-size:32px;margin:0 0 14px;line-height:1.1}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
-.card{display:flex;gap:14px;align-items:center;text-align:start;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--bg2);transition:transform .2s}
-.card:hover{transform:translateY(-2px)}
-.tile{flex:none;width:64px;height:84px;border-radius:8px 14px 14px 8px;display:grid;place-items:center;font:700 32px "LXGW WenKai TC",serif;color:#1b1a33;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.35)}
-.card b{display:block;font:700 19px/1.3 "LXGW WenKai TC",serif}
-.card small{color:var(--soft);font-size:13px}
-.note{color:var(--soft);font-size:14px;max-width:70ch}
-footer{border-top:1px solid var(--line)}
-/* reader */
-.reader{position:fixed;inset:0;background:#0e1330;display:none;flex-direction:column;z-index:10}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "LXGW WenKai TC","Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input,label{font:inherit;color:inherit}
+button,label{cursor:pointer}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--moon);outline-offset:2px}
+button:disabled{opacity:.35}
+.top{padding:30px 18px 6px;text-align:center;background:radial-gradient(circle at 78% -10%,rgba(255,227,154,.28),transparent 45%)}
+h1{margin:0;font-size:42px;line-height:1.1;color:var(--moon)}
+.sub{color:var(--soft);margin:6px 0 18px}
+.big{display:block;width:100%;max-width:440px;margin:0 auto 10px;min-height:66px;border:0;border-radius:20px;background:var(--moon);color:#1b1a33;font-size:23px;font-weight:700}
+.big.alt{background:var(--bg2);color:var(--ink);border:1px solid var(--line);font-size:19px;min-height:56px;font-weight:400}
+.wrap{max-width:920px;margin:0 auto;padding:8px 16px 30px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.tab{min-height:54px;border-radius:14px;border:1px solid var(--line);background:transparent;font-size:19px}
+.tab[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.search{width:100%;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);padding:0 16px;font-size:18px;margin-bottom:10px}
+.count{color:var(--soft);font-size:15px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{border:0;border-radius:18px;padding:16px 10px;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#1b1a33;font-size:19px;font-weight:700;line-height:1.3;text-align:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.12)}
+.card i{font-style:normal;font-size:30px;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.55);display:grid;place-items:center}
+.empty{color:var(--soft);text-align:center;padding:30px 0}
+.foot{color:var(--soft);font-size:14px;text-align:center;padding:10px 20px 30px;max-width:640px;margin:0 auto}
+.reader{position:fixed;inset:0;background:#0e1330;display:none;flex-direction:column;z-index:5}
 .reader.on{display:flex}
-.bar{display:flex;align-items:center;gap:6px;padding:8px max(3vw,10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
-.bar h3{flex:1;margin:0;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:6em}
-.ib{min-width:44px;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;white-space:nowrap}
-.ib[aria-pressed=true]{background:var(--coral);color:#1b1a33;border-color:var(--coral)}
-.pages{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.pages::-webkit-scrollbar{display:none}
-.page{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:28px max(6vw,20px)}
-.page div{max-width:34em;font-family:"LXGW WenKai TC",serif;font-size:var(--fs,22px);line-height:1.9;letter-spacing:.03em}
-.page .src{font-family:"Noto Sans TC",sans-serif;font-size:14px;color:var(--soft);margin-top:18px}
+.rbar{display:flex;align-items:center;gap:8px;padding:10px 12px}
+.rbar h2{flex:1;margin:0;font-size:22px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ic{min-width:64px;min-height:52px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);font-size:18px;padding:0 12px}
+.page{flex:1;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:16px 24px}
+.txt{max-width:30em;font-size:var(--fs,26px);line-height:1.9;letter-spacing:.02em}
+.tag{font-size:15px;color:var(--soft);margin-top:14px}
+.s.now{background:rgba(255,227,154,.25);border-radius:6px;box-shadow:0 0 0 3px rgba(255,227,154,.25)}
 .end{text-align:center}
-.end h4{font-size:36px;color:var(--moon);margin:0 0 8px}
+.end h3{font-size:40px;color:var(--moon);margin:0 0 8px}
 .moral{color:var(--coral)}
-.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:10px max(3vw,10px) max(12px,env(safe-area-inset-bottom))}
-.nav #next{justify-self:end}.nav #prev{justify-self:start}
-.play{display:flex;flex-direction:column;align-items:center;gap:6px}
-.big{width:72px;height:72px;border-radius:50%;border:0;background:var(--moon);color:#1b1a33;font-size:28px;box-shadow:0 0 0 8px rgba(255,227,154,.15),0 8px 20px rgba(0,0,0,.4)}
-.big[aria-pressed=true]{background:var(--coral);box-shadow:0 0 0 8px rgba(255,158,128,.2),0 8px 20px rgba(0,0,0,.4)}
-.big small{display:block;font-size:13px;margin-top:-2px}
-.s.now{background:rgba(255,227,154,.22);border-radius:6px;box-shadow:0 0 0 3px rgba(255,227,154,.22)}
-.help{display:none;margin:0 max(3vw,10px);padding:12px 16px;border-radius:14px;background:#2b2350;border:1px solid var(--coral);font-size:15px}
+.prog{text-align:center;color:var(--soft);font-size:16px;min-height:24px}
+.help{margin:0 16px 6px;padding:12px 14px;border-radius:14px;background:#2b2350;border:1px solid var(--coral);font-size:16px;display:none}
 .help.on{display:block}
 .help b{color:var(--coral)}
-.rate{min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px}
-.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
-.dots i.on{background:var(--moon)}
-.night{position:fixed;inset:0;background:#05071a;display:none;place-items:center;text-align:center;z-index:20;padding:24px}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:8px 14px max(18px,env(safe-area-inset-bottom))}
+.nav{min-height:72px;border-radius:20px;border:1px solid var(--line);background:var(--bg2);font-size:20px}
+.play{width:100px;height:100px;border-radius:50%;border:0;background:var(--moon);color:#1b1a33;font-size:19px;font-weight:700;line-height:1.25;box-shadow:0 0 0 10px rgba(255,227,154,.15)}
+.play b{display:block;font-size:30px}
+.play.on{background:var(--coral);box-shadow:0 0 0 10px rgba(255,158,128,.2)}
+.shade{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;z-index:7}
+.shade.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--bg2);border-radius:22px 22px 0 0;padding:16px 18px max(24px,env(safe-area-inset-bottom));z-index:8;display:none}
+.sheet.on{display:block}
+.sheet h3{margin:0 0 6px;font-size:22px;text-align:center}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-bottom:1px solid var(--line);font-size:18px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button,.seg label{min-height:48px;min-width:58px;border-radius:12px;border:1px solid var(--line);background:transparent;font-size:17px;display:inline-grid;place-items:center;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--moon);color:#1b1a33;font-weight:700}
+.night{position:fixed;inset:0;background:#05071a;display:none;place-items:center;text-align:center;z-index:9;padding:24px}
 .night.on{display:grid}
-.night h4{font:700 44px "LXGW WenKai TC",serif;color:var(--moon);margin:0}
-.twinkle{animation:tw 3s ease-in-out infinite}
-@keyframes tw{50%{opacity:.25}}
-@media(prefers-reduced-motion:reduce){.twinkle{animation:none}.card{transition:none}}
-@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.scene{order:2}.hero .txt{order:1}.btns{order:3}.ib .lb{display:none}}
+.night h3{font-size:52px;color:var(--moon);margin:0}
+.night p{color:var(--soft)}
+@media(max-width:420px){.play{width:88px;height:88px}.nav{font-size:18px}.txt{letter-spacing:0}}
 </style>
 </head>
 <body>
-<header class="hero band">
-  <div class="wrap">
-    <div class="txt">
-      <h1>晚安故事屋</h1>
-      <p>六十個睡前故事:十二個公有領域的經典童話,加上四十八個全新的原創故事。可以自己讀,也可以讓手機慢慢唸給孩子聽,再設定睡眠計時,時間到就輕輕說晚安。</p>
-      <div class="btns">
-        <button class="btn main" id="rand">隨機選一個故事</button>
-        <button class="btn" id="cont" hidden></button>
-      </div>
-    </div>
-    <svg class="scene" viewBox="0 0 640 400" role="img" aria-label="月光下的山丘與亮著燈的小屋">
-      <defs>
-        <radialGradient id="glow"><stop offset="0" stop-color="#ffe39a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe39a" stop-opacity="0"/></radialGradient>
-        <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3778"/><stop offset="1" stop-color="#1c2357"/></linearGradient>
-        <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#222a63"/><stop offset="1" stop-color="#141a44"/></linearGradient>
-        <symbol id="st" viewBox="-5 -5 10 10"><path d="M0-5L1.2-1.2 5 0 1.2 1.2 0 5-1.2 1.2-5 0-1.2-1.2z" fill="#fff6d6"/></symbol>
-      </defs>
-      <circle cx="470" cy="110" r="120" fill="url(#glow)"/>
-      <circle cx="470" cy="110" r="52" fill="#ffe39a"/>
-      <circle cx="492" cy="96" r="46" fill="#121a48"/>
-      <g id="stars"></g>
-      <path d="M0 270 Q160 190 330 250 T640 230 V400 H0z" fill="url(#h1)"/>
-      <path d="M0 320 Q200 260 380 310 T640 300 V400 H0z" fill="url(#h2)"/>
-      <g transform="translate(150 236)">
-        <path d="M0 30 L40 0 L80 30z" fill="#ff9e80"/>
-        <path d="M0 30 L40 0 L44 3 L8 30z" fill="#ffc2ad"/>
-        <rect x="8" y="30" width="64" height="48" fill="#3a4290"/>
-        <rect x="8" y="30" width="6" height="48" fill="#4c55a8"/>
-        <rect x="24" y="42" width="18" height="18" rx="2" fill="#ffe39a"/>
-        <rect x="50" y="50" width="14" height="28" rx="2" fill="#1b2250"/>
-        <circle cx="33" cy="51" r="22" fill="url(#glow)"/>
-      </g>
-      <g fill="#0d123a"><path d="M560 300 l14 -60 l14 60z"/><path d="M590 304 l10 -42 l10 42z"/><path d="M60 330 l12 -50 l12 50z"/></g>
-    </svg>
-  </div>
+<header class="top">
+  <h1>晚安故事屋</h1>
+  <p class="sub" id="sub">睡前故事,點一下就能聽</p>
+  <button class="big" id="rand">隨機聽一個故事</button>
+  <button class="big alt" id="cont" hidden></button>
 </header>
-
-<main class="band">
-  <div class="wrap">
-    <h2>今晚想聽哪一個?</h2>
-    <div class="chips" id="chips"></div>
-    <div class="grid" id="grid"></div>
+<main class="wrap">
+  <div class="tabs" role="group" aria-label="故事種類">
+    <button class="tab" data-k="all" aria-pressed="true">全部</button>
+    <button class="tab" data-k="orig" aria-pressed="false">原創故事</button>
+    <button class="tab" data-k="classic" aria-pressed="false">經典童話</button>
   </div>
+  <input class="search" id="q" type="search" placeholder="找故事:例如 小熊、月亮、星星" aria-label="搜尋故事">
+  <p class="count" id="count"></p>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty" hidden>找不到這個故事,換個字試試看。</p>
+  <button class="big alt" id="more" style="margin-top:16px">看更多故事</button>
 </main>
+<p class="foot">經典童話的原著皆為公有領域;原創故事為本站撰寫,可自由分享。朗讀使用手機內建的語音,沒有聲音時請關掉靜音、用 Safari 或 Chrome 開啟。</p>
 
-<footer class="band">
-  <div class="wrap note">
-    <p><b>關於故事來源:</b>「晚安原創」的四十八個故事是為這個 App 全新創作的。其他經典故事的原著皆屬公有領域——伊索寓言(古希臘)、格林兄弟《兒童與家庭童話集》(1812–1857)、安徒生童話(1835–1872)、約瑟夫・雅各布斯《英國童話》(1890)與羅伯特・騷塞(1837)。原作者都已過世超過一百年,作品不受著作權保護。</p>
-    <p><b>用自己的聲音唸:</b>用手機的「語音備忘錄」把故事唸一遍,打開那個故事,按上方「放入錄音」選擇檔案。之後按 ▶ 就會播放你的聲音,錄音只存在這支手機上。</p>
-    <p>所有中文文字(包含原創故事與經典改寫)都是為這個 App 撰寫的,沒有引用任何現代譯本,可以自由使用、修改與分享。朗讀功能使用裝置內建的語音,效果依手機或瀏覽器而定。</p>
+<section class="reader" id="reader" aria-label="故事">
+  <div class="rbar">
+    <button class="ic" id="back" aria-label="回故事列表">← 回去</button>
+    <h2 id="rt"></h2>
+    <button class="ic" id="set">設定</button>
   </div>
-</footer>
-
-<section class="reader" id="reader" aria-label="閱讀">
-  <div class="bar">
-    <button class="ib" id="back" aria-label="回書架">← <span class="lb">書架</span></button>
-    <h3 id="rt"></h3>
-    <button class="ib" id="fsm" aria-label="字小一點">A−</button>
-    <button class="ib" id="fsp" aria-label="字大一點">A+</button>
-    <button class="rate" id="rate" aria-label="朗讀速度">語速:慢</button>
-    <label class="rate" id="upl" style="display:inline-flex;align-items:center;cursor:pointer">放入錄音<input type="file" id="file" accept="audio/*" hidden></label>
-    <button class="rate" id="del" hidden>刪除錄音</button>
-    <button class="ib" id="timer" aria-label="睡眠計時">☾ <span id="tl">計時:關</span></button>
-  </div>
-  <div class="pages" id="pages"></div>
+  <div class="page" id="page"></div>
   <div class="help" id="help"></div>
-  <div class="nav">
-    <button class="ib" id="prev">‹ 上一頁</button>
-    <div class="play">
-      <button class="big" id="speak" aria-pressed="false" aria-label="唸給我聽"><span id="sp">▶</span><small id="spl">唸給我聽</small></button>
-      <div class="dots" id="dots"></div>
-    </div>
-    <button class="ib" id="next">下一頁 ›</button>
+  <div class="prog" id="prog"></div>
+  <div class="ctrl">
+    <button class="nav" id="prev">‹ 上一頁</button>
+    <button class="play" id="play"><b>▶</b><span>唸給我聽</span></button>
+    <button class="nav" id="next">下一頁 ›</button>
   </div>
 </section>
 
-<div class="night" id="night">
-  <div><h4>晚安</h4><p class="note">故事時間結束了,閉上眼睛,做個好夢。</p><button class="btn" id="wake">再開燈一下</button></div>
+<div class="shade" id="shade"></div>
+<div class="sheet" id="sheet" role="dialog" aria-label="設定">
+  <h3>設定</h3>
+  <div class="row">字的大小<div class="seg" id="fsz"><button data-v="22">小</button><button data-v="26">中</button><button data-v="32">大</button></div></div>
+  <div class="row">唸的速度<div class="seg" id="spd"><button data-v="0.7">慢</button><button data-v="0.85">普通</button><button data-v="1">快</button></div></div>
+  <div class="row">睡眠計時<div class="seg" id="tmr"><button data-v="0">關</button><button data-v="10">10 分</button><button data-v="20">20 分</button><button data-v="30">30 分</button></div></div>
+  <div class="row">用自己的聲音<div class="seg"><label id="upl">放入錄音<input type="file" id="file" accept="audio/*" hidden></label><button id="del" hidden>刪除錄音</button></div></div>
+  <button class="big" id="close" style="margin-top:14px">好了</button>
 </div>
 
+<div class="night" id="night"><div><h3>晚安</h3><p>閉上眼睛,做個好夢。</p><button class="big alt" id="wake">再開燈一下</button></div></div>
+
+<script src="stories.js"></script>
 <script>
 {
-const C={'晚安原創':'#f7b8d0','伊索寓言':'#ffd27a','格林童話':'#ff9e80','安徒生童話':'#9fd6c2','英國童話':'#c3b2ff'};
-const S=[
-{id:'tortoise-hare',t:'龜兔賽跑',src:'伊索寓言',yr:'古希臘',p:[
-'森林裡住著一隻跑得飛快的兔子。牠最喜歡在大家面前跑來跑去,還常常笑烏龜:「你走路那麼慢,一整天也到不了河邊吧!」',
-'烏龜慢慢抬起頭說:「那我們來比賽好嗎?看誰先跑到山丘上的大橡樹。」兔子笑得在地上打滾,一口就答應了。',
-'比賽開始,兔子一下子就跑得不見蹤影。跑到半路,牠回頭一看,烏龜還只是遠遠的一個小點點。「我先睡個午覺好了。」兔子躺在樹蔭下,舒舒服服地閉上眼睛。',
-'烏龜沒有停下來。一步、一步、又一步,牠經過了草地,經過了小溪,也經過了正在打呼的兔子。',
-'等兔子醒來的時候,太陽已經快下山了。牠拚命往前衝,卻看見烏龜已經站在大橡樹下,森林裡的動物們正在為烏龜拍手。'],m:'慢慢來,但不放棄,也能走到終點。'},
-{id:'lion-mouse',t:'獅子與老鼠',src:'伊索寓言',yr:'古希臘',p:[
-'一隻大獅子正在樹下睡覺,一隻小老鼠不小心從牠的鼻子上跑過去。獅子醒了,一掌就把小老鼠按住。',
-'「請放了我吧!」小老鼠發抖地說,「有一天,我也許可以幫上你的忙。」獅子覺得好好笑:這麼小的老鼠,能幫什麼忙呢?不過牠還是把爪子鬆開了。',
-'過了幾天,獅子在森林裡掉進獵人的大網子。牠用力掙扎,網子卻越纏越緊,只能大聲吼叫。',
-'小老鼠聽見了吼聲,趕快跑過來。牠用小小的牙齒,一根一根咬斷繩子,咬了好久好久,終於咬出一個大洞。',
-'獅子從網子裡鑽出來,低頭對小老鼠說:「謝謝你。原來小小的朋友,也有大大的力量。」從此以後,牠們成了好朋友。'],m:'不要因為別人小,就小看他。'},
-{id:'wind-sun',t:'北風與太陽',src:'伊索寓言',yr:'古希臘',p:[
-'有一天,北風和太陽在天上爭吵,都說自己的力氣比較大。這時,路上走來一個穿著厚外套的旅人。',
-'「誰能讓他把外套脫下來,誰就贏。」北風說完,呼——地吹起一陣大風。',
-'風越吹越大,樹葉都飛走了。可是旅人覺得好冷,反而把外套抓得更緊、拉得更牢。北風吹到沒力氣,只好停下來。',
-'輪到太陽了。太陽什麼也沒說,只是從雲後面走出來,暖暖地照著大地。',
-'旅人覺得越來越暖和,擦擦額頭上的汗,把外套脫下來,坐在樹下休息。北風這才明白,溫柔有時候比用力更有用。'],m:'溫和的方法,常常比強迫更能打動人。'},
-{id:'ant-grasshopper',t:'螞蟻與蚱蜢',src:'伊索寓言',yr:'古希臘',p:[
-'夏天的草原又熱又亮。蚱蜢整天唱歌、跳舞,看見螞蟻們扛著麥粒走來走去,就問:「天氣這麼好,你們怎麼不休息?」',
-'「我們在準備冬天的食物。」螞蟻說。蚱蜢搖搖頭:「冬天還早呢!」又繼續唱牠的歌。',
-'秋天過去,冬天來了。白雪蓋住了草原,蚱蜢找不到一點吃的,又冷又餓,只好去敲螞蟻家的門。',
-'螞蟻們打開門,看見發抖的蚱蜢。牠們想了想,還是分了一點麥粒給牠,讓牠在溫暖的洞裡過夜。',
-'蚱蜢吃飽了,小聲地說:「明年夏天,我一邊唱歌,也一邊幫你們搬食物。」螞蟻們笑了:「那你唱歌,我們搬起來會更有力氣。」'],m:'玩樂很好,也要為以後做準備。'},
-{id:'town-country-mouse',t:'城市老鼠與鄉下老鼠',src:'伊索寓言',yr:'古希臘',p:[
-'鄉下老鼠請城市老鼠來家裡玩,端出豆子、麥粒和一點乳酪。城市老鼠吃了兩口就說:「這太簡單了,來城裡看看我的生活吧!」',
-'城裡的大房子裡,桌上擺滿蛋糕、水果和香香的麵包。鄉下老鼠看得眼睛都亮了。',
-'可是牠們才剛咬一口,門就砰地打開,一隻大貓衝了進來!兩隻老鼠嚇得躲進牆洞,心臟怦怦跳個不停。',
-'等貓走了,牠們又出來吃,沒多久,狗又汪汪叫著跑過來。這一晚,牠們一直在跑、一直在躲。',
-'天亮的時候,鄉下老鼠說:「謝謝你的招待,我還是回家吃我的豆子吧。安安靜靜、不用害怕的晚餐,對我來說最香。」'],m:'平安自在的生活,比豪華更珍貴。'},
-{id:'star-money',t:'星星銀幣',src:'格林童話',yr:'1812',p:[
-'從前有一個小女孩,她沒有家,只有身上穿的衣服和手裡的一小塊麵包。但她的心非常善良。',
-'路上,一個餓肚子的老爺爺向她要吃的,她把麵包全給了他。後來,一個冷得發抖的孩子說頭好冷,她就把帽子送給他。',
-'她又遇到一個沒有外套的孩子,便把外套脫下來給他;再遇到一個孩子,她把裙子也送了出去。',
-'天黑了,她走進森林,身上只剩一件小小的襯衣。這時,又有一個孩子需要幫忙,她想:「天這麼黑,沒有人看得見我。」於是連襯衣也送了出去。',
-'就在這時候,天上的星星一顆一顆落下來,變成閃閃發亮的銀幣。小女孩身上也多了一件柔軟的新衣服。她收起銀幣,從此再也不用挨餓受凍。'],m:'真心付出的善良,會被溫柔地記住。'},
-{id:'elves-shoemaker',t:'小精靈和鞋匠',src:'格林童話',yr:'1812',p:[
-'有一個認真的鞋匠,日子越來越窮,最後只剩下夠做一雙鞋的皮革。晚上,他把皮革剪好放在桌上,打算明天早上再縫。',
-'第二天一早,桌上竟然擺著一雙做好的鞋子,針腳又細又整齊!客人看了好喜歡,付了很多錢買走。',
-'鞋匠用這些錢買了更多皮革。每天晚上剪好,每天早上就有新鞋子。他的店越來越熱鬧。',
-'有一晚,鞋匠和太太躲在門後偷看,發現原來是兩個光著身子的小精靈,跳上桌子,叮叮咚咚地縫個不停。',
-'「他們幫了我們這麼多,天氣又冷。」太太縫了兩件小衣服,鞋匠做了兩雙小鞋子。小精靈穿上新衣,開心地跳著舞從門口離開。從此以後,鞋匠的生意一直都很好。'],m:'受到幫助時,記得說謝謝,也記得回報。'},
-{id:'sweet-porridge',t:'甜粥鍋',src:'格林童話',yr:'1815',p:[
-'一個小女孩和媽媽住在一起,家裡什麼吃的都沒有了。她走進森林,遇到一位老婆婆,送給她一個小鍋子。',
-'「只要你說:『小鍋子,煮吧!』它就會煮出甜甜的小米粥;說:『小鍋子,停吧!』它就會停下來。」',
-'從此,母女倆每天都有熱呼呼的粥可以吃。有一天,小女孩出門了,媽媽餓了,就說:「小鍋子,煮吧!」',
-'粥煮好了,媽媽卻忘了怎麼讓它停下來。粥滿出鍋子,流到廚房、流到街上,整個小鎮都被甜粥淹沒了!',
-'正好小女孩回來了,她大聲說:「小鍋子,停吧!」鍋子馬上停了。後來,想進城的人,都得一路吃著粥才能走進去呢。'],m:'重要的方法,要好好記住。'},
-{id:'ugly-duckling',t:'醜小鴨',src:'安徒生童話',yr:'1843',p:[
-'夏天的池塘邊,鴨媽媽的蛋一顆一顆孵出來了。最後一顆蛋特別大,孵出來的小鴨灰灰的、長得跟大家都不一樣。',
-'其他的鴨子笑牠,雞啄牠,連小孩也追著牠跑。醜小鴨好難過,只好離開家,一個人流浪。',
-'秋天到了,牠看見一群雪白的大鳥,張開美麗的翅膀飛向南方。醜小鴨看得好入迷,心裡說不出地想念牠們。',
-'冬天好冷好長,醜小鴨躲在蘆葦裡,一天一天地撐過去。',
-'春天來了,牠飛到湖面上,低頭看見水裡的倒影:那不是灰灰的小鴨,而是一隻美麗的白天鵝!其他天鵝游過來,溫柔地歡迎牠。牠一點也不驕傲,只覺得好幸福。'],m:'每個人都有自己的樣子,總有一天會找到屬於自己的地方。'},
-{id:'princess-pea',t:'豌豆公主',src:'安徒生童話',yr:'1835',p:[
-'從前有一位王子,想娶一位真正的公主,可是他找遍了全世界,總是不確定誰才是真的。',
-'一個下大雨的晚上,有人敲城堡的門。門外站著一個全身濕透的女孩,她說:「我是一位公主。」',
-'老皇后什麼也沒說,走進客房,在床板上放了一顆小小的豌豆,再疊上二十張床墊和二十床羽毛被。',
-'第二天早上,大家問公主睡得好不好。「一點也不好!」她說,「床底下不知道有什麼硬硬的東西,硌得我全身痠痛。」',
-'隔著那麼多床墊,還感覺得到一顆豌豆,一定是真正的公主了!王子很開心地娶了她,那顆豌豆被放進博物館,據說到現在還在那裡呢。'],m:'這是一個輕鬆好笑的故事,聽完就安心睡吧。'},
-{id:'three-pigs',t:'三隻小豬',src:'英國童話',yr:'1890',p:[
-'三隻小豬長大了,要離開媽媽,各自去蓋自己的房子。',
-'大哥用稻草很快就蓋好了。二哥用木頭,也很快蓋好了。小弟一塊一塊地搬磚頭,花了好多天才蓋好。',
-'一隻大野狼來了。牠呼——地一吹,稻草屋倒了;牠再呼——地一吹,木頭屋也倒了。兩隻小豬趕快跑到小弟的家。',
-'大野狼對著磚頭屋用力吹、用力吹,吹到臉都紅了,房子還是好好的。牠想從煙囪爬下去,卻掉進小豬們燒著熱水的大鍋子,燙得哇哇叫,一溜煙逃走,再也不敢回來。',
-'三隻小豬在溫暖的磚頭屋裡,一起吃晚餐,一起唱歌,一起睡覺。'],m:'用心做好的事,能保護自己和家人。'},
-{id:'three-bears',t:'金髮女孩與三隻熊',src:'英國童話',yr:'1837',p:[
-'森林裡有一間小屋,住著熊爸爸、熊媽媽和熊寶寶。一天早上,粥太燙了,牠們決定先出去散步。',
-'一個金頭髮的小女孩走進屋裡。她嚐了熊爸爸的粥,太燙;熊媽媽的粥,太涼;熊寶寶的粥,剛剛好,她一口氣全吃光了。',
-'她坐了熊爸爸的椅子,太硬;熊媽媽的椅子,太軟;熊寶寶的椅子剛剛好,可是——喀啦!椅子被坐壞了。',
-'她上樓躺上熊寶寶的小床,剛剛好,就呼呼睡著了。三隻熊回家,熊寶寶哭著說:「有人吃了我的粥,還坐壞了我的椅子!」',
-'牠們在樓上找到睡著的女孩。女孩醒來嚇了一跳,趕快說:「對不起!」然後跑回家。從那天起,她再也不隨便進別人的家,而熊寶寶也得到一張新椅子。'],m:'去別人家要先問過,做錯事要說對不起。'},
-{id:'moon-pillow',t:'月亮的小枕頭',src:'晚安原創',yr:'2026',p:[
-'每天晚上,月亮都要掛在天上好久好久,照亮森林、河流和每一扇窗戶。有一天,月亮打了一個大大的呵欠:「好想有一個軟軟的枕頭喔。」',
-'風聽見了,說:「我把樹葉吹成一堆給你。」可是樹葉沙沙作響,月亮睡不著。',
-'河裡的魚說:「水很涼,你可以躺在水面上。」可是水波一晃一晃,月亮的影子都碎掉了。',
-'這時,一朵小小的雲慢慢飄過來,小聲地說:「月亮,我很軟,也很安靜,你靠在我身上吧。」',
-'月亮輕輕靠上小雲朵,真的好軟好軟。那天晚上,地上的孩子們抬頭一看,月亮半躲在雲裡,好像也睡著了。所以有時候你找不到月亮,是因為它正抱著雲朵枕頭在睡覺喔。'],m:'安安靜靜的溫柔,最能讓人放心休息。'},
-{id:'little-star',t:'不想睡覺的小星星',src:'晚安原創',yr:'2026',p:[
-'天上有一顆最小的星星,名字叫閃閃。天快亮的時候,所有星星都要回家睡覺了,閃閃卻說:「我還想玩!我不要睡!」',
-'星星媽媽說:「如果不睡覺,今天晚上就沒有力氣發光了喔。」閃閃嘟著嘴,躲到一朵雲後面。',
-'太陽出來了,天空變得好亮好亮。閃閃用力地發光,可是在大太陽旁邊,根本沒有人看得見它。',
-'閃閃覺得好累,眼睛一直閉起來。它終於飛回星星媽媽身邊,窩在媽媽的光裡,很快就睡著了。',
-'到了晚上,閃閃睡飽了,變成整片夜空裡最亮的一顆星。地上有個小女孩指著它說:「你看,那顆星星好亮!」閃閃開心地眨了眨眼睛。'],m:'睡飽了,才有力氣發光。'},
-{id:'hedgehog-hug',t:'刺蝟的擁抱',src:'晚安原創',yr:'2026',p:[
-'小刺蝟圓圓最喜歡朋友了。可是每次牠想抱抱小兔子、小松鼠,大家都會叫:「哎喲,好刺!」',
-'圓圓好傷心,一個人坐在大樹下。「是不是因為我有刺,所以沒有人可以抱我?」',
-'小兔子看見了,跑去找小松鼠和小鳥:「我們一起想辦法,讓圓圓也能抱抱吧!」',
-'牠們撿來好多又大又軟的落葉,縫成一件葉子小外套,輕輕地幫圓圓穿上。',
-'圓圓張開手,小兔子、小松鼠和小鳥一起撲過來,給了牠一個大大的擁抱。一點都不刺,只有暖暖的感覺。從此,那件葉子外套就叫做「擁抱外套」。'],m:'真正的朋友,會一起想辦法靠近你。'},
-{id:'bear-lantern',t:'小熊的燈籠',src:'晚安原創',yr:'2026',p:[
-'小熊嘟嘟很怕黑。每天晚上熄燈以後,牠總覺得房間的角落裡躲著什麼東西。',
-'有一天晚上,窗外飛來一隻小螢火蟲,尾巴亮著小小的綠光。「你怎麼還沒睡?」螢火蟲問。',
-'「我怕黑。」嘟嘟小聲地說。螢火蟲飛到房間角落轉一圈:「你看,這裡只有你的玩具熊和一雙拖鞋喔。」',
-'螢火蟲又叫來好多朋友,牠們在房間裡飛來飛去,把每個角落都照得亮亮的。原來黑黑的地方,都是嘟嘟熟悉的東西。',
-'最後,螢火蟲們停在窗邊,像一盞小燈籠。「我們在外面陪你。」嘟嘟看著那一點一點的光,覺得好安心,慢慢閉上了眼睛。'],m:'黑暗裡的東西,和白天其實一模一樣。'},
-{id:'cloud-postman',t:'雲朵郵差',src:'晚安原創',yr:'2026',p:[
-'天上有一朵雲,是一位郵差。它的工作是把雨滴當成信,送到需要的地方。',
-'第一封信送給乾乾的田地,田裡的小苗喝了水,開心地伸直了腰。',
-'第二封信送給小池塘,池塘裡的青蛙們呱呱呱地唱起歌來。',
-'最後一封信最特別,是要送給一個種了向日葵的小男孩。雲朵輕輕地下了一場小雨,剛好澆濕了小男孩的花盆。',
-'信都送完了,雲朵變得又輕又小,慢慢飄回山頂休息。小男孩對著天空揮手:「謝謝你,雲朵郵差!」雲朵聽見了,在夕陽裡變成了粉紅色。'],m:'把小小的事情做好,也能幫助很多人。'},
-{id:'sleepy-train',t:'愛睏的夜車',src:'晚安原創',yr:'2026',p:[
-'每天晚上,有一列小火車會從星星車站出發。它不載大人,只載想睡覺的小動物。',
-'第一站是兔子村,小兔子抱著胡蘿蔔枕頭上車。第二站是松鼠樹,小松鼠帶著一顆松果上車。',
-'火車慢慢地開,車輪咔噠、咔噠、咔噠地響。窗外的月亮一路跟著它們,好像在送行。',
-'車廂裡越來越安靜,小兔子打了一個呵欠,小松鼠的頭點呀點,大家一個一個靠在座位上睡著了。',
-'火車司機貓頭鷹爺爺回頭看了一眼,把車速放得更慢更慢。「下一站,夢之國。」他輕輕地說。現在,換你閉上眼睛上車囉。'],m:'閉上眼睛,夢之國就快到了。'},
-{id:'turtle-home',t:'小烏龜的家',src:'晚安原創',yr:'2026',p:[
-'小烏龜阿慢走到哪裡,家就背到哪裡。下雨的時候,牠把頭一縮,就能在自己的殼裡躲雨。',
-'有一天,下起了好大的雨。阿慢看見一隻小瓢蟲,翅膀濕透了,在葉子上發抖。',
-'「來我這裡躲雨吧!」阿慢說。小瓢蟲爬上牠的殼,躲在殼的邊緣下面。',
-'接著,又來了一隻小蝸牛和一隻小螞蟻。阿慢的殼上擠滿了朋友,大家靠在一起,聽著雨聲滴滴答答。',
-'雨停了,天上出現一道彩虹。小瓢蟲說:「阿慢,你的家好小,可是好溫暖。」阿慢笑了:「因為有你們,我的家變大了。」'],m:'願意分享的家,永遠都不嫌小。'},
-{id:'counting-sheep',t:'睡不著的小綿羊',src:'晚安原創',yr:'2026',p:[
-'大家睡不著的時候,都會數綿羊。可是,小綿羊棉棉自己睡不著的時候,要數什麼呢?',
-'棉棉試著數星星:一顆、兩顆、三顆……可是星星太多了,牠越數越清醒。',
-'牠又試著數草地上的花:一朵、兩朵……可是天太黑,花都看不清楚。',
-'羊媽媽走過來,把棉棉抱在懷裡說:「那你就數今天開心的事吧。」棉棉想了想:「今天吃到好甜的草,一件;跟小狗賽跑,兩件;媽媽幫我梳毛,三件……」',
-'數著數著,棉棉的聲音越來越小,越來越小,還沒數到第十件,就在媽媽溫暖的毛裡睡著了。你今天有幾件開心的事呢?慢慢數,數到睡著也沒關係。'],m:'帶著開心的事入睡,夢也會是甜的。'},
-{id:'o01',t:"小象的鼻子",src:'晚安原創',yr:'2026',p:["小象噗噗的鼻子很長，牠常常覺得鼻子很礙事，走路會絆到，喝水會嗆到。", "有一天，小猴子的帽子被風吹到河中間，大家都拿不到。", "噗噗把鼻子伸得長長的，輕輕一捲，就把帽子撈了回來。", "小猴子拍手說：「你的鼻子好厲害！」噗噗第一次覺得，長鼻子真好。"],m:"每個人身上不一樣的地方，都可能是特別的本領。"},
-{id:'o02',t:"下雨天的青蛙合唱團",src:'晚安原創',yr:'2026',p:["下雨了，小朋友們都待在家裡，覺得好無聊。", "池塘邊的青蛙們卻很開心，牠們排成一排，準備開演唱會。", "大青蛙唱低音「呱——」，小青蛙唱高音「咕咕」，雨滴打在荷葉上當鼓聲。", "窗戶裡的小朋友聽見了，跟著拍手。原來雨天也可以很熱鬧。"],m:"換個心情，下雨天也有雨天的音樂。"},
-{id:'o03',t:"蝸牛去旅行",src:'晚安原創',yr:'2026',p:["小蝸牛想去看大海，可是牠一天只能爬一點點。", "牠爬過花園，看見蝴蝶；爬過籬笆，看見小狗；爬過小路，看見一整片金黃的稻田。", "走了好多好多天，牠終於聽見嘩啦嘩啦的海浪聲。", "小蝸牛看著大海說：「路上看到的風景，跟大海一樣漂亮。」"],m:"慢慢走，也能看見很多美好的東西。"},
-{id:'o04',t:"小松鼠藏松果",src:'晚安原創',yr:'2026',p:["秋天到了，小松鼠把松果埋在森林的各個角落，準備冬天吃。", "可是冬天來的時候，牠忘記了好多松果藏在哪裡。", "小松鼠有點難過，可是到了春天，那些被忘記的松果長出了小樹苗。", "很多年以後，森林裡多了好多松樹，每一棵都結滿了松果。"],m:"有時候不小心的事，也會變成美好的禮物。"},
-{id:'o05',t:"企鵝想要飛",src:'晚安原創',yr:'2026',p:["小企鵝看見海鷗在天上飛，好羨慕，每天都在冰上拍翅膀練習。", "可是不管怎麼拍，牠都只能跳一下下。", "媽媽帶牠跳進海裡，小企鵝一划翅膀，竟然像箭一樣在水裡飛快地游。", "「原來我會飛，」小企鵝說，「我是在海裡飛！」"],m:"每個人都有屬於自己的天空。"},
-{id:'o06',t:"小狗的尾巴",src:'晚安原創',yr:'2026',p:["小狗旺旺的尾巴總是停不下來，開心的時候搖，看到朋友也搖。", "有一天，牠的尾巴不搖了，因為好朋友小貓搬家了。", "旺旺每天坐在門口等，直到有一天，牠收到一個包裹，裡面是小貓的照片和一顆毛線球。", "旺旺抱著毛線球，尾巴又開始搖了起來。好朋友不在身邊，也還是好朋友。"],m:"思念的人，一直都在心裡。"},
-{id:'o07',t:"月亮船",src:'晚安原創',yr:'2026',p:["夜空裡有一彎彎彎的月亮，看起來就像一條小船。", "小兔子坐上月亮船，搖呀搖，划過一顆一顆的星星。", "星星們向牠打招呼，雲朵在旁邊輕輕地推著船前進。", "月亮船越搖越慢，小兔子的眼睛也越來越重，最後在船上睡著了。"],m:"今晚，你也坐上月亮船，慢慢搖進夢裡吧。"},
-{id:'o08',t:"勇敢的小螞蟻",src:'晚安原創',yr:'2026',p:["小螞蟻扛著一粒米要回家，路上遇到一條大水溝。", "牠找來一片葉子當小船，又找了一根小樹枝當槳。", "水流好急，葉子轉了好幾圈，小螞蟻緊緊抱著米粒，一點也不放棄。", "終於，葉子靠了岸，小螞蟻把米粒帶回家，螞蟻媽媽給了牠一個大大的擁抱。"],m:"動動腦筋，再小也能做大事。"},
-{id:'o09',t:"長頸鹿的圍巾",src:'晚安原創',yr:'2026',p:["冬天到了，長頸鹿的脖子好冷，可是哪裡都買不到這麼長的圍巾。", "小羊說：「我們一起織吧！」小羊給毛線，小鳥幫忙拉線，兔子負責打結。", "大家織了七天七夜，終於織好一條好長好長的彩色圍巾。", "長頸鹿圍上圍巾，暖呼呼的，還低下頭讓大家都鑽進圍巾裡取暖。"],m:"一起完成的禮物，最溫暖。"},
-{id:'o10',t:"小魚的泡泡",src:'晚安原創',yr:'2026',p:["小魚吐出一個泡泡，泡泡慢慢往上飄，一直飄到水面。", "泡泡啵的一聲破了，小魚好難過：「我的泡泡不見了。」", "媽媽說：「泡泡沒有不見，它變成了空氣，飛到天上和風玩去了。」", "小魚又吐出一串泡泡，對著它們說：「去玩吧，記得替我跟風打招呼。」"],m:"有些東西換了樣子，還是一直都在。"},
-{id:'o11',t:"害羞的小花",src:'晚安原創',yr:'2026',p:["花園裡有一朵小花，總是低著頭，不敢跟大家說話。", "其他花都開得又大又艷，只有它小小的、白白的。", "晚上，月亮出來了，大花都睡了，小花卻慢慢打開花瓣，散發出淡淡的香味。", "螢火蟲飛過來說：「原來你是夜晚最香的花！」小花第一次抬起了頭。"],m:"安靜的人，也有自己發光的時候。"},
-{id:'o12',t:"小雞找媽媽",src:'晚安原創',yr:'2026',p:["小雞剛破殼出來，看見一隻鴨子，就跟在後面喊：「媽媽！」", "鴨子笑著說：「我不是你媽媽，不過我帶你去找她。」", "牠們問了小狗、問了小牛，最後在稻草堆旁邊，找到了正在著急找小雞的雞媽媽。", "小雞撲進媽媽的翅膀下面，暖暖的，好安心。"],m:"迷路的時候，記得找願意幫忙的大人。"},
-{id:'o13',t:"愛畫畫的小熊",src:'晚安原創',yr:'2026',p:["小熊最喜歡畫畫，可是牠只有一支藍色的蠟筆。", "牠畫藍色的天空、藍色的大海，也畫了藍色的蘋果，大家都笑了。", "小熊有點難過，好朋友們就把自己的蠟筆送給牠：紅的、黃的、綠的。", "這一次，小熊畫了一幅彩虹，畫裡面有牠的每一個朋友。"],m:"朋友讓我們的世界多了好多顏色。"},
-{id:'o14',t:"星星掉下來了",src:'晚安原創',yr:'2026',p:["有一天晚上，一顆小星星從天上掉下來，掉進了小女孩的院子裡。", "小星星哭著說：「我回不去了。」小女孩把它放在手心，暖暖地捧著。", "她想了一個辦法，把小星星綁在風箏上，用力地往天上放。", "風箏越飛越高，小星星回到了夜空，每天晚上都對著小女孩的窗戶眨眼睛。"],m:"幫助別人回家，是最溫暖的事。"},
-{id:'o15',t:"小河馬洗澡",src:'晚安原創',yr:'2026',p:["小河馬最討厭洗澡了，每次媽媽叫牠，牠就躲起來。", "有一天，牠在泥巴裡玩得好開心，全身都變成黑黑的。", "朋友們都認不出牠來，小鳥還以為牠是一塊大石頭，停在牠頭上休息。", "小河馬趕快跑去洗澡，洗得乾乾淨淨，朋友們終於認出牠來，大家一起在水裡玩。"],m:"洗完澡，舒舒服服地睡覺吧。"},
-{id:'o16',t:"小老鼠的起司月亮",src:'晚安原創',yr:'2026',p:["小老鼠看著天上圓圓的月亮說：「那一定是一塊好大的起司！」", "牠爬上屋頂、爬上大樹，還是摸不到月亮。", "貓頭鷹爺爺說：「月亮不是起司，它是用來照亮你回家的路的。」", "小老鼠沿著月光走回家，發現媽媽準備了一小塊起司，切成圓圓的月亮形狀。"],m:"真正的寶貝，常常就在家裡。"},
-{id:'o17',t:"颱風夜",src:'晚安原創',yr:'2026',p:["外面颳起了大風，窗戶被吹得砰砰響，小男孩躲在被子裡不敢出來。", "爸爸拿著手電筒進來，說：「我們來玩影子遊戲吧。」", "爸爸的手變成小狗、小鳥和兔子，影子在牆上跳來跳去。", "小男孩笑著笑著，就忘記了外面的風聲，靠在爸爸身邊睡著了。"],m:"害怕的時候，有家人陪就不怕了。"},
-{id:'o18',t:"樹爺爺的生日",src:'晚安原創',yr:'2026',p:["森林裡最老的樹爺爺要過生日了，大家都想送牠禮物。", "小鳥唱了一首歌，松鼠送來一顆最大的橡果，小鹿在樹下跳了一支舞。", "最小的毛毛蟲沒有禮物可以送，只好說：「我可以在你的葉子上睡覺，陪你嗎？」", "樹爺爺笑得葉子沙沙響：「這是我最喜歡的禮物，因為你會變成蝴蝶，帶著我的祝福飛出去。」"],m:"陪伴，就是最好的禮物。"},
-{id:'o19',t:"小烏鴉的寶物",src:'晚安原創',yr:'2026',p:["小烏鴉喜歡收集亮亮的東西：瓶蓋、玻璃珠、小鈴鐺。", "有一天，牠看見小女孩在哭，原來她弄丟了一顆亮晶晶的鈕扣。", "小烏鴉飛回巢裡，在寶物裡找到那顆鈕扣，叼著飛回去還給她。", "小女孩笑了，第二天在窗台上放了一把穀子，從此她們成了好朋友。"],m:"把東西還給主人，會換來一個朋友。"},
-{id:'o20',t:"雪人的心願",src:'晚安原創',yr:'2026',p:["冬天的院子裡，孩子們堆了一個雪人，給它戴上帽子和紅圍巾。", "雪人每天看著孩子們玩，好想跟他們一起玩，可是它不能動。", "晚上，雪人許了一個願望。第二天早上，孩子們發現雪人旁邊多了一個小小的雪人。", "原來是夜裡，孩子們偷偷為它堆了一個朋友。雪人笑了，嘴巴的胡蘿蔔都歪了。"],m:"有人記得你的心願，就是幸福。"},
-{id:'o21',t:"小貓咪的鈴鐺",src:'晚安原創',yr:'2026',p:["小貓咪咪脖子上掛著一個鈴鐺，走到哪裡都叮叮噹噹。", "牠想偷偷靠近小鳥玩，可是鈴鐺一響，小鳥就飛走了。", "咪咪有點生氣，可是有一天牠在花園裡迷路了，媽媽就是聽著鈴鐺聲找到牠的。", "從此咪咪最喜歡牠的鈴鐺，因為那是媽媽找到牠的聲音。"],m:"家人一直都在聽你的聲音。"},
-{id:'o22',t:"兔子和烏龜的第二場比賽",src:'晚安原創',yr:'2026',p:["上次比賽輸給烏龜以後，兔子想了好久，牠去找烏龜說：「我們再比一次吧。」", "這一次兔子沒有睡覺，一下子就跑到終點，可是牠一點也不開心。", "牠跑回去，陪著烏龜一起慢慢走，一邊走一邊聊天，看路邊的花。", "最後牠們一起走到終點，兔子說：「原來和朋友一起走，比贏還開心。」"],m:"最快樂的不是第一名，是一路有人陪。"},
-{id:'o23',t:"小風車",src:'晚安原創',yr:'2026',p:["山坡上有一座小風車，沒有風的時候，它一動也不能動。", "它問太陽：「我是不是沒有用？」太陽說：「等一等，風會來的。」", "傍晚的時候，一陣風吹過來，小風車呼呼地轉了起來，把水送到田裡。", "小風車明白了，等待也是一種本領。"],m:"不急，屬於你的風一定會來。"},
-{id:'o24',t:"小熊貓的竹子",src:'晚安原創',yr:'2026',p:["小熊貓最喜歡吃竹子，可是牠總是把最嫩的竹葉留到最後吃。", "有一天，牠看見一隻受傷的小鹿，餓得走不動了。", "小熊貓猶豫了一下，把最嫩的竹葉送給小鹿。小鹿吃了，慢慢有了力氣。", "後來小鹿每天都帶小熊貓去找最好的竹林，牠們再也沒有餓過肚子。"],m:"分出去的好東西，常常會用另一種方式回來。"},
-{id:'o25',t:"會唱歌的貝殼",src:'晚安原創',yr:'2026',p:["小女孩在海邊撿到一個大貝殼，放在耳邊，聽見嘩啦嘩啦的聲音。", "「貝殼在唱歌！」她把貝殼帶回家，每天晚上都聽著它睡覺。", "有一天她問媽媽：「貝殼唱的是什麼歌？」媽媽說：「是大海想念你的歌。」", "小女孩把貝殼貼在耳朵上，小聲說：「大海晚安。」然後甜甜地睡著了。"],m:"把喜歡的聲音帶在身邊，就能安心入睡。"},
-{id:'o26',t:"小燕子回家",src:'晚安原創',yr:'2026',p:["秋天到了，小燕子要和家人飛到溫暖的南方。", "第一次飛這麼遠，牠好害怕，翅膀好酸。", "燕子媽媽說：「跟在我後面，我幫你擋風。」大家排成一排，一個接一個輪流飛在最前面。", "春天，小燕子回到了屋簷下的老家，這一次換牠飛在前面，幫弟弟妹妹擋風。"],m:"長大了，就換你保護別人。"},
-{id:'o27',t:"牙齒仙子",src:'晚安原創',yr:'2026',p:["小男孩的第一顆牙齒掉了，他把牙齒放在枕頭底下。", "晚上，一位小小的牙齒仙子飛進來，用牙齒建造她在雲上的城堡。", "她留下一張小紙條：「謝謝你的牙齒，它是我收過最白最亮的一顆。要好好刷牙喔。」", "第二天早上，小男孩拿著紙條，開心地跑去刷牙。"],m:"好好刷牙，牙齒仙子會很開心。"},
-{id:'o28',t:"小刺魚的鰭",src:'晚安原創',yr:'2026',p:["小刺魚的鰭上有小小的刺，其他小魚都不敢跟牠玩。", "有一天，一條大魚游過來想吃掉小魚們，大家嚇得四處亂跑。", "小刺魚張開身上的刺，擋在大家前面，大魚碰了一下，痛得趕快游走了。", "小魚們圍著小刺魚說：「謝謝你保護我們！」從此大家都是好朋友。"],m:"不一樣的地方，可能正是保護大家的力量。"},
-{id:'o29',t:"送晚安的貓頭鷹",src:'晚安原創',yr:'2026',p:["森林裡有一隻貓頭鷹，每天晚上都會飛到每個動物的家門口。", "「咕咕，晚安，小兔子。」「咕咕，晚安，小狐狸。」", "有一天晚上，貓頭鷹生病了，沒有出門，大家都睡不著。", "小動物們一起來到貓頭鷹的樹洞，輕輕地說：「晚安，貓頭鷹。」貓頭鷹笑了，那晚睡得特別好。"],m:"說一聲晚安，就是一份溫柔。"},
-{id:'o30',t:"小火車嘟嘟",src:'晚安原創',yr:'2026',p:["小火車嘟嘟每天載著大家上山下山，從來不休息。", "有一天，它爬坡爬到一半，覺得好累，停下來喘氣。", "車廂裡的乘客們一起下車，一起推著它往上走：「加油！嘟嘟加油！」", "到了山頂，嘟嘟說：「謝謝大家，原來我也可以被幫忙。」"],m:"累了就說出來，大家會一起幫你。"},
-{id:'o31',t:"夜晚的麵包店",src:'晚安原創',yr:'2026',p:["城市裡的人都睡了，只有轉角的麵包店還亮著燈。", "麵包師傅揉麵團、捏成小熊和星星的形狀，送進溫暖的烤箱。", "麵包慢慢膨脹，香味從窗縫飄出去，飄進每一個睡著的孩子的夢裡。", "天亮的時候，孩子們醒來說：「我夢到好香的麵包喔。」麵包店也剛好開門了。"],m:"有人在夜裡為你準備明天的美好。"},
-{id:'o32',t:"小紅傘",src:'晚安原創',yr:'2026',p:["小女孩有一把小紅傘，下雨的時候，她發現一隻小狗在路邊淋雨。", "她把傘撐在小狗頭上，自己的肩膀被淋濕了一半。", "走著走著，又遇到一隻小貓、一隻小鳥，傘下越來越擠，可是大家都笑了。", "雨停了，天上出現彩虹，小女孩說：「原來一把小傘，可以裝下這麼多朋友。」"],m:"願意分享的心，比傘還大。"},
-{id:'o33',t:"愛打呼的熊爸爸",src:'晚安原創',yr:'2026',p:["熊爸爸睡覺的時候，打呼聲大得像打雷，小熊都睡不著。", "小熊想了好多辦法，在爸爸鼻子上放羽毛，羽毛被吹飛了。", "後來小熊乾脆靠在爸爸的肚子上，跟著呼嚕聲一上一下，像坐在小船上。", "沒多久，小熊就睡著了。原來爸爸的打呼聲，是最好的搖籃曲。"],m:"家人的聲音，最讓人安心。"},
-{id:'o34',t:"迷路的雲",src:'晚安原創',yr:'2026',p:["一朵小雲在天上玩，玩著玩著，和其他雲朵走散了。", "它飄過高山，問老鷹有沒有看見它的家人；飄過海面，問海鷗有沒有看見。", "天黑了，小雲好害怕，這時候風吹過來說：「別怕，我帶你回去。」", "風把它送回雲朵們身邊，大家緊緊靠在一起，變成一大片軟軟的棉被，蓋住了月亮。"],m:"害怕的時候，會有人帶你回家。"},
-{id:'o35',t:"花栗鼠的時鐘",src:'晚安原創',yr:'2026',p:["小花栗鼠總是遲到，因為牠不知道時間。", "媽媽送牠一個小小的時鐘，告訴牠：「短針指到八，就要去上學了。」", "小花栗鼠每天看著時鐘，再也沒有遲到過，還會提醒朋友們。", "晚上短針指到八的時候，牠也乖乖上床睡覺，因為明天還要早起。"],m:"守時，是對別人的尊重。"},
-{id:'o36',t:"大樹的鞦韆",src:'晚安原創',yr:'2026',p:["大樹的樹枝上掛著一個鞦韆，孩子們每天都來盪鞦韆。", "有一天，孩子們長大了，不再來了，大樹好寂寞。", "很多年以後，一個爸爸牽著小女兒來到樹下：「這是我小時候最喜歡的鞦韆。」", "小女孩坐上鞦韆，盪得好高好高。大樹的葉子沙沙作響，好像在笑。"],m:"美好的回憶，會傳給下一個人。"},
-{id:'o37',t:"小猴子的香蕉",src:'晚安原創',yr:'2026',p:["小猴子摘到一根好大的香蕉，想一個人吃掉。", "可是牠想到猴子奶奶牙齒不好，猴子弟弟還小。", "牠把香蕉剝開，分成三段，一段給奶奶、一段給弟弟，最後一段自己吃。", "奶奶摸摸牠的頭說：「這是我吃過最甜的香蕉。」小猴子覺得自己那一段也特別甜。"],m:"分享讓甜的東西更甜。"},
-{id:'o38',t:"小水滴的旅行",src:'晚安原創',yr:'2026',p:["小水滴住在大海裡，有一天太陽把它曬得暖暖的，它變輕了，飛到天上變成雲。", "雲越來越重，小水滴又變成雨，落在山上，流進小溪。", "小溪帶著它經過森林、經過村莊，最後又流回了大海。", "小水滴說：「我走了好長的路，可是最後還是回家了。」"],m:"不管走多遠，總會找到回家的路。"},
-{id:'o39',t:"不哭的鬧鐘",src:'晚安原創',yr:'2026',p:["房間裡的鬧鐘每天早上都鈴鈴鈴大聲叫，小女孩總是生氣地把它按掉。", "鬧鐘好難過：「我只是想叫她起床，不要遲到啊。」", "有一天，鬧鐘壞了，小女孩睡過頭，差點趕不上校車。", "晚上，她把鬧鐘修好，輕輕對它說：「對不起，謝謝你每天叫我起床。」"],m:"謝謝每天默默幫助我們的人。"},
-{id:'o40',t:"晚安，小房子",src:'晚安原創',yr:'2026',p:["天黑了，小房子的燈一盞一盞地關掉。", "廚房說晚安，客廳說晚安，連門口的小鞋子也並排說晚安。", "最後只剩下小朋友房間的小夜燈，暖暖地亮著。", "小房子輕輕地說：「每個人都回家了，我也可以安心休息了。」晚安，小房子；晚安，你。"],m:"家，是一天結束時最安心的地方。"}
-];
-const $=id=>document.getElementById(id);
-const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const split=t=>t.match(/[^。!?！？]+[。!?！？]+」?|[^。!?！？]+$/g)||[t];
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-// stars
-{let h='';for(let i=0;i<38;i++){const x=(i*97)%640,y=(i*53)%220+8,s=3+(i%4)*2;h+=`<use href="#st" x="${x}" y="${y}" width="${s}" height="${s}" class="${i%3?'':'twinkle'}" style="animation-delay:${(i%5)*.6}s"/>`}$('stars').innerHTML=h}
-
-// shelf
-let filter='全部';
-const cats=['全部',...Object.keys(C)];
-const drawChips=()=>{$('chips').innerHTML=cats.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===filter}">${esc(c)}</button>`).join('')};
-const mins=s=>Math.max(2,Math.round(s.p.join('').length/180));
-const drawGrid=()=>{$('grid').innerHTML=S.filter(s=>filter==='全部'||s.src===filter).map(s=>`<button class="card" data-id="${s.id}"><span class="tile" style="background:${C[s.src]}">${esc(s.t[0])}</span><span><b>${esc(s.t)}</b><small>${esc(s.src)}・約 ${mins(s)} 分鐘</small></span></button>`).join('')};
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.c;drawChips();drawGrid()});
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)open(b.dataset.id)});
-drawChips();drawGrid();
-
-// reader
-let cur=null,page=0,fs=store.get('fs',22);
-const pagesEl=$('pages');
-const setFs=v=>{fs=Math.min(34,Math.max(16,v));pagesEl.style.setProperty('--fs',fs+'px');store.set('fs',fs)};
-setFs(fs);
-const open=(id,startPage=0)=>{
-  const s=S.find(x=>x.id===id);if(!s)return;
-  stopSpeak();cur=s;
-  $('rt').textContent=s.t;
-  const i=S.indexOf(s),nx=S[(i+1)%S.length];
-  pagesEl.innerHTML=s.p.map((t,k)=>`<section class="page"><div>${split(t).map(x=>`<span class="s">${esc(x)}</span>`).join('')}${k===0?`<p class="src">${s.src==='晚安原創'?'晚安故事屋原創故事・可自由分享':'原著:'+esc(s.src)+'('+esc(s.yr)+')・公有領域'}</p>`:''}</div></section>`).join('')+
-    `<section class="page"><div class="end"><h4>故事說完了</h4><p class="moral">${esc(s.m)}</p><p>晚安,好夢。</p><button class="btn" id="again">再聽一次</button> <button class="btn main" data-next="${nx.id}">下一個:${esc(nx.t)}</button></div></section>`;
-  $('dots').innerHTML=s.p.concat(['']).map(()=>'<i></i>').join('');
-  $('reader').classList.add('on');document.body.style.overflow='hidden';
-  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
-  store.set('last',id);updCont();
-  refreshRec();
-  requestAnimationFrame(()=>go(startPage,'auto'));
+var S = window.STORIES || [];
+var COL = ['#ffd27a','#ff9e80','#9fd6c2','#c3b2ff','#f7b8d0','#a8d8ff','#ffc89a','#c8e6a0'];
+function $(id){ return document.getElementById(id); }
+var st = {
+  get: function(k, d){ try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 };
-const close=()=>{stopSpeak();$('reader').classList.remove('on');document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search)};
-const count=()=>pagesEl.children.length;
-const go=(n,b='smooth')=>{n=Math.max(0,Math.min(count()-1,n));pagesEl.scrollTo({left:n*pagesEl.clientWidth,behavior:b});setPage(n)};
-const setPage=n=>{page=n;[...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===n));$('prev').disabled=n===0;$('next').disabled=n===count()-1};
-pagesEl.addEventListener('scroll',()=>{const n=Math.round(pagesEl.scrollLeft/pagesEl.clientWidth);if(n!==page)setPage(n)},{passive:true});
-pagesEl.addEventListener('click',e=>{if(e.target.id==='again'){go(0)}const n=e.target.closest('[data-next]');if(n)open(n.dataset.next)});
-$('prev').onclick=()=>{go(page-1);restart()};$('next').onclick=()=>{go(page+1);restart()};
-$('back').onclick=close;$('fsm').onclick=()=>setFs(fs-2);$('fsp').onclick=()=>setFs(fs+2);
-document.addEventListener('keydown',e=>{if(!$('reader').classList.contains('on'))return;if(e.key==='ArrowRight')go(page+1);if(e.key==='ArrowLeft')go(page-1);if(e.key==='Escape')close()});
-window.addEventListener('resize',()=>{if(cur)go(page,'auto')});
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function split(t){ return t.match(/[^。!?！？]+[。!?！？]+」?|[^。!?！？]+$/g) || [t]; }
+function isOrig(s){ return s.src === '晚安原創'; }
 
-// speech: sentence by sentence, highlighted, auto page turn
-const syn=('speechSynthesis' in window)?window.speechSynthesis:null;
-let speaking=false,si=0,started=false,dog=null,voices=[],tok=0;
-const rates=[[.75,'慢'],[.95,'正常']];let ri=store.get('ri',0);
-const showRate=()=>{$('rate').textContent='語速:'+rates[ri][1]};showRate();
-$('rate').onclick=()=>{ri=(ri+1)%rates.length;store.set('ri',ri);showRate()};
-const loadV=()=>{try{voices=syn.getVoices()||[]}catch(e){voices=[]}};
-if(syn){loadV();try{syn.addEventListener('voiceschanged',loadV)}catch(e){syn.onvoiceschanged=loadV}}
-const voice=()=>{if(!voices.length)loadV();return voices.find(x=>/zh[-_]TW/i.test(x.lang))||voices.find(x=>/zh[-_](HK|Hant)/i.test(x.lang))||voices.find(x=>/^(zh|cmn)/i.test(x.lang))||null};
-const help=msg=>{const h=$('help');if(!msg){h.classList.remove('on');return}h.innerHTML=msg;h.classList.add('on')};
-const NOSUP='<b>這個畫面不支援手機語音。</b>兩個辦法:① 用 <b>Safari</b> 或 <b>Chrome</b> 開啟這一頁再按 ▶;② 按上方「放入錄音」,放一段你自己錄的聲音,一定播得出來。';
-const QUIET='<b>沒有聽到聲音嗎?</b>① 把音量調大、關掉 iPhone 側邊靜音鍵;② 用 <b>Safari</b> 或 <b>Chrome</b> 開啟這一頁;③ 還是不行,就按上方「放入錄音」,放你自己錄的故事聲音。';
-const sents=()=>[...pagesEl.children[page].querySelectorAll('.s')];
-const mark=()=>{pagesEl.querySelectorAll('.s.now').forEach(x=>x.classList.remove('now'));const l=sents();if(l[si]){l[si].classList.add('now');l[si].scrollIntoView({block:'nearest'})}};
-const say=t=>{
-  const my=tok,u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=rates[ri][0];u.pitch=1.05;const v=voice();if(v)u.voice=v;
-  u.onstart=()=>{started=true;clearTimeout(dog);help('')};
-  u.onend=()=>{if(speaking&&my===tok)nextSent()};
-  u.onerror=e=>{if(speaking&&e.error!=='interrupted'&&e.error!=='canceled'){stopSpeak();help(QUIET)}};
+/* ---------- shelf ---------- */
+var kind = 'all', q = '', shown = 24;
+$('sub').textContent = S.length + ' 個睡前故事,點一下就能聽';
+function list(){
+  return S.filter(function(s){
+    if (kind === 'orig' && !isOrig(s)) return false;
+    if (kind === 'classic' && isOrig(s)) return false;
+    if (q && (s.t + s.p.join('')).indexOf(q) < 0) return false;
+    return true;
+  });
+}
+function draw(){
+  var L = list();
+  $('count').textContent = '共 ' + L.length + ' 個故事';
+  $('grid').innerHTML = L.slice(0, shown).map(function(s){
+    var i = S.indexOf(s);
+    return '<button class="card" data-i="' + i + '" style="background:' + COL[i % COL.length] + '"><i>' + esc(s.t.charAt(0)) + '</i>' + esc(s.t) + '</button>';
+  }).join('');
+  $('more').hidden = L.length <= shown;
+  $('empty').hidden = L.length > 0;
+}
+[].forEach.call(document.querySelectorAll('.tab'), function(b){
+  b.onclick = function(){
+    kind = b.dataset.k; shown = 24;
+    [].forEach.call(document.querySelectorAll('.tab'), function(x){ x.setAttribute('aria-pressed', x === b); });
+    draw();
+  };
+});
+$('q').addEventListener('input', function(){ q = this.value.trim(); shown = 24; draw(); });
+$('more').onclick = function(){ shown += 24; draw(); };
+$('grid').onclick = function(e){ var b = e.target.closest('.card'); if (b) open(+b.dataset.i); };
+$('rand').onclick = function(){ open(Math.floor(Math.random() * S.length)); };
+function updCont(){
+  var id = st.get('last', ''), i = -1;
+  for (var k = 0; k < S.length; k++) if (S[k].id === id) i = k;
+  var b = $('cont');
+  if (i < 0) { b.hidden = true; return; }
+  b.hidden = false; b.textContent = '上次聽的:' + S[i].t;
+  b.onclick = function(){ open(i); };
+}
+
+/* ---------- reader ---------- */
+var cur = 0, page = 0;
+var fs = st.get('fs', 26), rate = st.get('rate', 0.85);
+function applyFs(){ $('page').style.setProperty('--fs', fs + 'px'); }
+applyFs();
+function render(){
+  var s = S[cur], n = s.p.length, h;
+  if (page < n) {
+    h = '<div class="txt">' + split(s.p[page]).map(function(x){ return '<span class="s">' + esc(x) + '</span>'; }).join('') +
+      (page === 0 ? '<p class="tag">' + (isOrig(s) ? '晚安故事屋原創故事' : '經典童話・' + esc(s.src) + '(公有領域)') + '</p>' : '') + '</div>';
+  } else {
+    var nx = S[(cur + 1) % S.length];
+    h = '<div class="txt end"><h3>故事說完了</h3><p class="moral">' + esc(s.m) + '</p><p>晚安,好夢。</p><button class="big" id="nx">下一個:' + esc(nx.t) + '</button><button class="big alt" id="again">再聽一次</button></div>';
+  }
+  $('page').innerHTML = h;
+  $('page').scrollTop = 0;
+  $('prog').textContent = page < n ? '第 ' + (page + 1) + ' 頁 / 共 ' + n + ' 頁' : '';
+  $('prev').disabled = page === 0;
+  $('next').disabled = page >= n;
+  var b = $('nx'); if (b) b.onclick = function(){ open((cur + 1) % S.length, true); };
+  var a = $('again'); if (a) a.onclick = function(){ page = 0; render(); };
+}
+function open(i, keepPlaying){
+  var was = keepPlaying && speaking;
+  stopAll();
+  cur = i; page = 0;
+  $('rt').textContent = S[i].t;
+  $('reader').classList.add('on');
+  document.body.style.overflow = 'hidden';
+  st.set('last', S[i].id);
+  render(); refreshRec(); updCont(); help('');
+  if (was) setTimeout(startPlay, 300);
+}
+function closeReader(){ stopAll(); $('reader').classList.remove('on'); document.body.style.overflow = ''; }
+function goPage(n){
+  var max = S[cur].p.length;
+  if (n < 0 || n > max) return;
+  page = n; render();
+  if (speaking && !hasRec) { tok++; try { syn.cancel(); } catch(e){} si = 0; setTimeout(speakNow, 350); }
+}
+$('prev').onclick = function(){ goPage(page - 1); };
+$('next').onclick = function(){ goPage(page + 1); };
+$('back').onclick = closeReader;
+var tx = null;
+$('page').addEventListener('touchstart', function(e){ tx = e.touches[0].clientX; }, {passive: true});
+$('page').addEventListener('touchend', function(e){
+  if (tx == null) return;
+  var dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (dx < -60) goPage(page + 1); else if (dx > 60) goPage(page - 1);
+});
+document.addEventListener('keydown', function(e){
+  if (!$('reader').classList.contains('on')) return;
+  if (e.key === 'ArrowRight') goPage(page + 1);
+  if (e.key === 'ArrowLeft') goPage(page - 1);
+  if (e.key === 'Escape') closeReader();
+});
+
+/* ---------- speech ---------- */
+var syn = ('speechSynthesis' in window) ? window.speechSynthesis : null;
+var speaking = false, si = 0, tok = 0, started = false, dog = null, voices = [];
+var NOSUP = '<b>這個畫面沒辦法發出聲音。</b>請用手機的 Safari 或 Chrome 開啟這個網址,或在「設定」放入自己的錄音。';
+var QUIET = '<b>沒有聽到聲音嗎?</b>請把音量調大、關掉 iPhone 側邊的靜音鍵,或改用 Safari 或 Chrome 開啟。';
+function help(m){ var h = $('help'); if (!m) { h.classList.remove('on'); return; } h.innerHTML = m; h.classList.add('on'); }
+function loadV(){ try { voices = syn.getVoices() || []; } catch(e){ voices = []; } }
+if (syn) { loadV(); try { syn.addEventListener('voiceschanged', loadV); } catch(e){ syn.onvoiceschanged = loadV; } }
+function voice(){
+  if (!voices.length) loadV();
+  for (var k = 0; k < voices.length; k++) if (/zh[-_]TW/i.test(voices[k].lang)) return voices[k];
+  for (k = 0; k < voices.length; k++) if (/zh[-_](HK|Hant)/i.test(voices[k].lang)) return voices[k];
+  for (k = 0; k < voices.length; k++) if (/^(zh|cmn)/i.test(voices[k].lang)) return voices[k];
+  return null;
+}
+function sents(){ return [].slice.call($('page').querySelectorAll('.s')); }
+function mark(){
+  [].forEach.call($('page').querySelectorAll('.s.now'), function(x){ x.classList.remove('now'); });
+  var l = sents(); if (l[si]) { l[si].classList.add('now'); l[si].scrollIntoView({block: 'nearest'}); }
+}
+function say(t){
+  var my = tok, u = new SpeechSynthesisUtterance(t);
+  u.lang = 'zh-TW'; u.rate = rate; u.pitch = 1.05;
+  var v = voice(); if (v) u.voice = v;
+  u.onstart = function(){ started = true; clearTimeout(dog); help(''); };
+  u.onend = function(){ if (speaking && my === tok) nextSent(); };
+  u.onerror = function(e){ if (speaking && my === tok && e.error !== 'interrupted' && e.error !== 'canceled') { stopAll(); help(QUIET); } };
   syn.speak(u);
-};
-const speakNow=()=>{
-  if(!speaking||!cur)return;
-  if(page>=cur.p.length){say(`故事說完了。${cur.m}晚安,好夢。`);si=99;return}
-  const l=sents();if(!l[si]){nextSent();return}
-  mark();say(l[si].textContent);
-};
-const nextSent=()=>{
-  if(!speaking)return;
-  if(page>=cur.p.length){stopSpeak();return}
+}
+function speakNow(){
+  if (!speaking) return;
+  var s = S[cur];
+  if (page >= s.p.length) { si = 999; say('故事說完了。' + s.m + '晚安,好夢。'); return; }
+  var l = sents(); if (!l[si]) { nextSent(); return; }
+  mark(); say(l[si].textContent);
+}
+function nextSent(){
+  if (!speaking) return;
+  var s = S[cur];
+  if (page >= s.p.length) { stopAll(); return; }
   si++;
-  if(si<sents().length){speakNow();return}
-  si=0;go(page+1);setTimeout(speakNow,600);
-};
-const setBtn=on=>{$('speak').setAttribute('aria-pressed',on);$('sp').textContent=on?'■':'▶';$('spl').textContent=on?'停止':(hasRec?'播放錄音':'唸給我聽')};
-const stopSpeak=()=>{speaking=false;tok++;clearTimeout(dog);try{player.pause()}catch(e){}relock();try{syn&&(syn.speaking||syn.pending)&&syn.cancel()}catch(e){}setBtn(false);pagesEl.querySelectorAll('.s.now').forEach(x=>x.classList.remove('now'))};
-$('speak').onclick=()=>{
-  if(speaking){stopSpeak();return}
-  if(hasRec){speaking=true;setBtn(true);help('');try{player.currentTime=0}catch(e){}const p=player.play();if(p&&p.catch)p.catch(()=>{stopSpeak();help('錄音無法播放,請換一個音檔(建議 m4a 或 mp3)。')});return}
+  if (si < sents().length) { speakNow(); return; }
+  si = 0; page++; render(); setTimeout(speakNow, 600);
+}
+function setBtn(on){
+  $('play').classList.toggle('on', on);
+  $('play').innerHTML = on ? '<b>■</b><span>停止</span>' : (hasRec ? '<b>▶</b><span>播放錄音</span>' : '<b>▶</b><span>唸給我聽</span>');
+}
+function stopAll(){
+  speaking = false; tok++; clearTimeout(dog);
+  try { player.pause(); } catch(e){}
+  relock();
+  try { if (syn && (syn.speaking || syn.pending)) syn.cancel(); } catch(e){}
+  setBtn(false);
+  [].forEach.call($('page').querySelectorAll('.s.now'), function(x){ x.classList.remove('now'); });
+}
+function startPlay(){
+  help('');
+  if (hasRec) {
+    speaking = true; setBtn(true);
+    try { player.currentTime = 0; } catch(e){}
+    var p = player.play(); if (p && p.catch) p.catch(function(){ stopAll(); help('錄音無法播放,請換一個音檔(建議 m4a 或 mp3)。'); });
+    return;
+  }
   unlock();
-  if(!syn||typeof SpeechSynthesisUtterance==='undefined'){help(NOSUP);return}
-  speaking=true;started=false;si=0;setBtn(true);
-  try{if(syn.speaking||syn.pending)syn.cancel();if(syn.paused)syn.resume();speakNow()}catch(e){stopSpeak();help(NOSUP);return}
-  clearTimeout(dog);dog=setTimeout(()=>{if(speaking&&!started)help(QUIET)},3000);
+  if (!syn || typeof SpeechSynthesisUtterance === 'undefined') { help(NOSUP); return; }
+  speaking = true; started = false; si = 0; setBtn(true);
+  try { if (syn.speaking || syn.pending) syn.cancel(); if (syn.paused) syn.resume(); speakNow(); }
+  catch(e){ stopAll(); help(NOSUP); return; }
+  clearTimeout(dog); dog = setTimeout(function(){ if (speaking && !started) help(QUIET); }, 3000);
+}
+$('play').onclick = function(){ if (speaking) stopAll(); else startPlay(); };
+setInterval(function(){ try { if (speaking && syn && syn.paused) syn.resume(); } catch(e){} }, 5000);
+
+/* iOS: a quiet looping sound switches the phone to media audio, so speech plays with the silent switch on */
+var keep = null;
+function silentURL(){
+  var n = 8000, b = new ArrayBuffer(44 + n * 2), d = new DataView(b);
+  function w(o, s){ for (var i = 0; i < s.length; i++) d.setUint8(o + i, s.charCodeAt(i)); }
+  w(0,'RIFF'); d.setUint32(4, 36 + n * 2, true); w(8,'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+  d.setUint32(24, 8000, true); d.setUint32(28, 16000, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); w(36,'data'); d.setUint32(40, n * 2, true);
+  return URL.createObjectURL(new Blob([b], {type: 'audio/wav'}));
+}
+function unlock(){ try { if (!keep) { keep = new Audio(silentURL()); keep.loop = true; keep.setAttribute('playsinline', ''); } var p = keep.play(); if (p && p.catch) p.catch(function(){}); } catch(e){} }
+function relock(){ try { if (keep) keep.pause(); } catch(e){} }
+
+/* ---------- own recordings, kept on this phone ---------- */
+var mem = {}, dbp = null, hasRec = false, recURL = '';
+var player = new Audio(); player.setAttribute('playsinline', '');
+player.onended = function(){ stopAll(); };
+function db(){
+  if (!dbp) dbp = new Promise(function(ok, no){
+    try { var r = indexedDB.open('bedtime', 1); r.onupgradeneeded = function(){ r.result.createObjectStore('rec'); }; r.onsuccess = function(){ ok(r.result); }; r.onerror = function(){ no(r.error); }; }
+    catch(e){ no(e); }
+  });
+  return dbp;
+}
+function recGet(id){
+  if (mem[id]) return Promise.resolve(mem[id]);
+  return db().then(function(d){ return new Promise(function(ok){ var g = d.transaction('rec').objectStore('rec').get(id); g.onsuccess = function(){ ok(g.result || null); }; g.onerror = function(){ ok(null); }; }); }).catch(function(){ return null; });
+}
+function recPut(id, blob){ mem[id] = blob; return db().then(function(d){ d.transaction('rec', 'readwrite').objectStore('rec').put(blob, id); }).catch(function(){}); }
+function recDel(id){ delete mem[id]; return db().then(function(d){ d.transaction('rec', 'readwrite').objectStore('rec').delete(id); }).catch(function(){}); }
+function refreshRec(){
+  var id = S[cur].id;
+  return recGet(id).then(function(b){
+    if (S[cur].id !== id) return;
+    hasRec = !!b;
+    if (recURL) URL.revokeObjectURL(recURL);
+    recURL = b ? URL.createObjectURL(b) : '';
+    player.src = recURL;
+    $('del').hidden = !hasRec;
+    $('upl').firstChild.textContent = hasRec ? '換錄音' : '放入錄音';
+    setBtn(speaking);
+  });
+}
+$('file').onchange = function(e){
+  var f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  recPut(S[cur].id, f).then(refreshRec).then(function(){ closeSheet(); help('已放入「' + esc(S[cur].t) + '」的錄音,按 ▶ 就會播放。'); });
 };
-// keep chrome from stalling on long sessions
-setInterval(()=>{try{if(speaking&&syn&&syn.paused)syn.resume()}catch(e){}},5000);
-// iOS: a quietly looping audio element switches the phone to "media" sound,
-// so speech is heard even with the silent switch on
-let keep=null;
-const silentURL=()=>{const n=8000,b=new ArrayBuffer(44+n*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
-  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,16000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
-  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
-const unlock=()=>{try{if(!keep){keep=new Audio(silentURL());keep.loop=true;keep.setAttribute('playsinline','')}const p=keep.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
-const relock=()=>{try{keep&&keep.pause()}catch(e){}};
+$('del').onclick = function(){ stopAll(); recDel(S[cur].id).then(refreshRec); };
 
-// recordings: parent's own voice or any audio file, kept on this phone
-const mem=new Map();let dbp=null;
-const db=()=>dbp||(dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('bedtime',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
-const recGet=async id=>{if(mem.has(id))return mem.get(id);try{const d=await db();return await new Promise(ok=>{const q=d.transaction('rec').objectStore('rec').get(id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}};
-const recSet=async(id,blob)=>{mem.set(id,blob);try{const d=await db();d.transaction('rec','readwrite').objectStore('rec').put(blob,id)}catch(e){}};
-const recDel=async id=>{mem.delete(id);try{const d=await db();d.transaction('rec','readwrite').objectStore('rec').delete(id)}catch(e){}};
-const player=new Audio();player.setAttribute('playsinline','');let hasRec=false,recURL='';
-const refreshRec=async()=>{if(!cur)return;const b=await recGet(cur.id);hasRec=!!b;if(recURL)URL.revokeObjectURL(recURL);recURL=b?URL.createObjectURL(b):'';player.src=recURL;$('del').hidden=!hasRec;$('upl').firstChild.textContent=hasRec?'換錄音':'放入錄音';setBtn(false)};
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!cur)return;await recSet(cur.id,f);await refreshRec();help('已放入「'+esc(cur.t)+'」的錄音。按 ▶ 就會播放這段聲音。')};
-$('del').onclick=async()=>{if(!cur)return;stopSpeak();await recDel(cur.id);await refreshRec();help('')};
-player.onended=()=>stopSpeak();
-const restart=()=>{if(!speaking)return;tok++;try{syn.cancel()}catch(e){}si=0;setTimeout(speakNow,350)};
+/* ---------- settings ---------- */
+function segMark(id, v){ [].forEach.call($(id).querySelectorAll('button'), function(b){ b.setAttribute('aria-pressed', String(+b.dataset.v === +v)); }); }
+var timerMin = 0, tEnd = 0, tick = null;
+function openSheet(){ segMark('fsz', fs); segMark('spd', rate); segMark('tmr', timerMin); $('sheet').classList.add('on'); $('shade').classList.add('on'); }
+function closeSheet(){ $('sheet').classList.remove('on'); $('shade').classList.remove('on'); }
+$('set').onclick = openSheet; $('close').onclick = closeSheet; $('shade').onclick = closeSheet;
+$('fsz').onclick = function(e){ var b = e.target.closest('button'); if (!b) return; fs = +b.dataset.v; st.set('fs', fs); applyFs(); segMark('fsz', fs); };
+$('spd').onclick = function(e){ var b = e.target.closest('button'); if (!b) return; rate = +b.dataset.v; st.set('rate', rate); segMark('spd', rate); };
+$('tmr').onclick = function(e){
+  var b = e.target.closest('button'); if (!b) return;
+  timerMin = +b.dataset.v; segMark('tmr', timerMin); clearInterval(tick);
+  if (timerMin) {
+    tEnd = Date.now() + timerMin * 60000;
+    tick = setInterval(function(){ if (Date.now() >= tEnd) { clearInterval(tick); timerMin = 0; stopAll(); $('night').classList.add('on'); } }, 10000);
+  }
+};
+$('wake').onclick = function(){ $('night').classList.remove('on'); };
 
-// sleep timer
-const opts=[0,10,20,30];let ti=0,tEnd=0,tick=null;
-const showT=()=>{if(!ti){$('tl').textContent='計時:關';$('timer').setAttribute('aria-pressed','false');return}const left=Math.max(0,Math.ceil((tEnd-Date.now())/60000));$('tl').textContent=`剩 ${left} 分`;$('timer').setAttribute('aria-pressed','true')};
-$('timer').onclick=()=>{ti=(ti+1)%opts.length;clearInterval(tick);if(opts[ti]){tEnd=Date.now()+opts[ti]*60000;tick=setInterval(()=>{if(Date.now()>=tEnd){clearInterval(tick);ti=0;stopSpeak();$('night').classList.add('on')}showT()},15000)}showT()};
-$('wake').onclick=()=>$('night').classList.remove('on');
-
-// home buttons
-const updCont=()=>{const l=S.find(s=>s.id===store.get('last',''));const b=$('cont');if(l){b.hidden=false;b.textContent='再讀一次:'+l.t;b.onclick=()=>open(l.id)}};
-$('rand').onclick=()=>open(S[Math.floor(Math.random()*S.length)].id);
-updCont();
-const fromHash=()=>{const h=location.hash.slice(1);if(h&&S.some(s=>s.id===h))open(h);};
-window.addEventListener('hashchange',fromHash);fromHash();
+draw(); updCont();
 }
 </script>
 </body>
