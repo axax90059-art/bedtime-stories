@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晚安故事屋</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Sans+TC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tender, hushed, a parent whispering at the bedside
+   IDEA: a picture book read by moonlight on a shelf beside the bed
+   PICTURE: layered night hills, a glowing moon, a lit cottage window
+   COLOUR and TYPE: indigo night, moon gold, soft coral accent; LXGW WenKai + Noto Sans TC
+   LAYOUT: scene band, then a shelf of story spines-as-tiles, full-screen reader with swipe pages */
+:root{color-scheme:dark;--bg:#121735;--bg2:#1b2250;--card:#222a5e;--ink:#f3eedf;--soft:#b9b6d3;--moon:#ffe39a;--coral:#ff9e80;--line:rgba(255,255,255,.12)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.wk{font-family:"LXGW WenKai TC","Noto Sans TC",serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--moon);outline-offset:2px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{position:relative;background:linear-gradient(#0c1030,#1b2250 70%);overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(38px,6vw,56px);line-height:1.05;margin:0 0 12px;text-wrap:balance;color:var(--moon)}
+.hero p{color:var(--soft);margin:0 0 22px;max-width:30em}
+.scene{width:100%;aspect-ratio:16/10;display:block}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:46px;padding:10px 20px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
+.btn.main{background:var(--moon);color:#1b1a33;border:0;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h2{font-size:32px;margin:0 0 14px;line-height:1.1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:16px}
+.card{display:flex;gap:14px;align-items:center;text-align:start;padding:14px;border-radius:18px;border:1px solid var(--line);background:var(--bg2);transition:transform .2s}
+.card:hover{transform:translateY(-2px)}
+.tile{flex:none;width:64px;height:84px;border-radius:8px 14px 14px 8px;display:grid;place-items:center;font:700 32px "LXGW WenKai TC",serif;color:#1b1a33;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.35)}
+.card b{display:block;font:700 19px/1.3 "LXGW WenKai TC",serif}
+.card small{color:var(--soft);font-size:13px}
+.note{color:var(--soft);font-size:14px;max-width:70ch}
+footer{border-top:1px solid var(--line)}
+/* reader */
+.reader{position:fixed;inset:0;background:#0e1330;display:none;flex-direction:column;z-index:10}
+.reader.on{display:flex}
+.bar{display:flex;align-items:center;gap:6px;padding:8px max(3vw,10px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar h3{flex:1;margin:0;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:6em}
+.ib{min-width:44px;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px;white-space:nowrap}
+.ib[aria-pressed=true]{background:var(--coral);color:#1b1a33;border-color:var(--coral)}
+.pages{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.pages::-webkit-scrollbar{display:none}
+.page{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:28px max(6vw,20px)}
+.page div{max-width:34em;font-family:"LXGW WenKai TC",serif;font-size:var(--fs,22px);line-height:1.9;letter-spacing:.03em}
+.page .src{font-family:"Noto Sans TC",sans-serif;font-size:14px;color:var(--soft);margin-top:18px}
+.end{text-align:center}
+.end h4{font-size:36px;color:var(--moon);margin:0 0 8px}
+.moral{color:var(--coral)}
+.nav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;padding:10px max(3vw,10px) max(12px,env(safe-area-inset-bottom))}
+.nav #next{justify-self:end}.nav #prev{justify-self:start}
+.play{display:flex;flex-direction:column;align-items:center;gap:6px}
+.big{width:72px;height:72px;border-radius:50%;border:0;background:var(--moon);color:#1b1a33;font-size:28px;box-shadow:0 0 0 8px rgba(255,227,154,.15),0 8px 20px rgba(0,0,0,.4)}
+.big[aria-pressed=true]{background:var(--coral);box-shadow:0 0 0 8px rgba(255,158,128,.2),0 8px 20px rgba(0,0,0,.4)}
+.big small{display:block;font-size:13px;margin-top:-2px}
+.s.now{background:rgba(255,227,154,.22);border-radius:6px;box-shadow:0 0 0 3px rgba(255,227,154,.22)}
+.help{display:none;margin:0 max(3vw,10px);padding:12px 16px;border-radius:14px;background:#2b2350;border:1px solid var(--coral);font-size:15px}
+.help.on{display:block}
+.help b{color:var(--coral)}
+.rate{min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:15px}
+.dots{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--moon)}
+.night{position:fixed;inset:0;background:#05071a;display:none;place-items:center;text-align:center;z-index:20;padding:24px}
+.night.on{display:grid}
+.night h4{font:700 44px "LXGW WenKai TC",serif;color:var(--moon);margin:0}
+.twinkle{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.twinkle{animation:none}.card{transition:none}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.scene{order:2}.hero .txt{order:1}.btns{order:3}.ib .lb{display:none}}
+</style>
+</head>
+<body>
+<header class="hero band">
+  <div class="wrap">
+    <div class="txt">
+      <h1>晚安故事屋</h1>
+      <p>十二個經典睡前故事,原著全部是公有領域作品。可以自己讀,也可以讓手機慢慢唸給孩子聽,再設定睡眠計時,時間到就輕輕說晚安。</p>
+      <div class="btns">
+        <button class="btn main" id="rand">隨機選一個故事</button>
+        <button class="btn" id="cont" hidden></button>
+      </div>
+    </div>
+    <svg class="scene" viewBox="0 0 640 400" role="img" aria-label="月光下的山丘與亮著燈的小屋">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#ffe39a" stop-opacity=".55"/><stop offset="1" stop-color="#ffe39a" stop-opacity="0"/></radialGradient>
+        <linearGradient id="h1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d3778"/><stop offset="1" stop-color="#1c2357"/></linearGradient>
+        <linearGradient id="h2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#222a63"/><stop offset="1" stop-color="#141a44"/></linearGradient>
+        <symbol id="st" viewBox="-5 -5 10 10"><path d="M0-5L1.2-1.2 5 0 1.2 1.2 0 5-1.2 1.2-5 0-1.2-1.2z" fill="#fff6d6"/></symbol>
+      </defs>
+      <circle cx="470" cy="110" r="120" fill="url(#glow)"/>
+      <circle cx="470" cy="110" r="52" fill="#ffe39a"/>
+      <circle cx="492" cy="96" r="46" fill="#121a48"/>
+      <g id="stars"></g>
+      <path d="M0 270 Q160 190 330 250 T640 230 V400 H0z" fill="url(#h1)"/>
+      <path d="M0 320 Q200 260 380 310 T640 300 V400 H0z" fill="url(#h2)"/>
+      <g transform="translate(150 236)">
+        <path d="M0 30 L40 0 L80 30z" fill="#ff9e80"/>
+        <path d="M0 30 L40 0 L44 3 L8 30z" fill="#ffc2ad"/>
+        <rect x="8" y="30" width="64" height="48" fill="#3a4290"/>
+        <rect x="8" y="30" width="6" height="48" fill="#4c55a8"/>
+        <rect x="24" y="42" width="18" height="18" rx="2" fill="#ffe39a"/>
+        <rect x="50" y="50" width="14" height="28" rx="2" fill="#1b2250"/>
+        <circle cx="33" cy="51" r="22" fill="url(#glow)"/>
+      </g>
+      <g fill="#0d123a"><path d="M560 300 l14 -60 l14 60z"/><path d="M590 304 l10 -42 l10 42z"/><path d="M60 330 l12 -50 l12 50z"/></g>
+    </svg>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <h2>今晚想聽哪一個?</h2>
+    <div class="chips" id="chips"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</main>
+
+<footer class="band">
+  <div class="wrap note">
+    <p><b>關於故事來源:</b>本書收錄的故事,原著皆屬公有領域——伊索寓言(古希臘)、格林兄弟《兒童與家庭童話集》(1812–1857)、安徒生童話(1835–1872)、約瑟夫・雅各布斯《英國童話》(1890)與羅伯特・騷塞(1837)。原作者都已過世超過一百年,作品不受著作權保護。</p>
+    <p><b>用自己的聲音唸:</b>用手機的「語音備忘錄」把故事唸一遍,打開那個故事,按上方「放入錄音」選擇檔案。之後按 ▶ 就會播放你的聲音,錄音只存在這支手機上。</p>
+    <p>中文文字是為這個 App 重新改寫的兒童版本,沒有引用任何現代譯本,可以自由使用、修改與分享。朗讀功能使用裝置內建的語音,效果依手機或瀏覽器而定。</p>
+  </div>
+</footer>
+
+<section class="reader" id="reader" aria-label="閱讀">
+  <div class="bar">
+    <button class="ib" id="back" aria-label="回書架">← <span class="lb">書架</span></button>
+    <h3 id="rt"></h3>
+    <button class="ib" id="fsm" aria-label="字小一點">A−</button>
+    <button class="ib" id="fsp" aria-label="字大一點">A+</button>
+    <button class="rate" id="rate" aria-label="朗讀速度">語速:慢</button>
+    <label class="rate" id="upl" style="display:inline-flex;align-items:center;cursor:pointer">放入錄音<input type="file" id="file" accept="audio/*" hidden></label>
+    <button class="rate" id="del" hidden>刪除錄音</button>
+    <button class="ib" id="timer" aria-label="睡眠計時">☾ <span id="tl">計時:關</span></button>
+  </div>
+  <div class="pages" id="pages"></div>
+  <div class="help" id="help"></div>
+  <div class="nav">
+    <button class="ib" id="prev">‹ 上一頁</button>
+    <div class="play">
+      <button class="big" id="speak" aria-pressed="false" aria-label="唸給我聽"><span id="sp">▶</span><small id="spl">唸給我聽</small></button>
+      <div class="dots" id="dots"></div>
+    </div>
+    <button class="ib" id="next">下一頁 ›</button>
+  </div>
+</section>
+
+<div class="night" id="night">
+  <div><h4>晚安</h4><p class="note">故事時間結束了,閉上眼睛,做個好夢。</p><button class="btn" id="wake">再開燈一下</button></div>
+</div>
+
+<script>
+{
+const C={'伊索寓言':'#ffd27a','格林童話':'#ff9e80','安徒生童話':'#9fd6c2','英國童話':'#c3b2ff'};
+const S=[
+{id:'tortoise-hare',t:'龜兔賽跑',src:'伊索寓言',yr:'古希臘',p:[
+'森林裡住著一隻跑得飛快的兔子。牠最喜歡在大家面前跑來跑去,還常常笑烏龜:「你走路那麼慢,一整天也到不了河邊吧!」',
+'烏龜慢慢抬起頭說:「那我們來比賽好嗎?看誰先跑到山丘上的大橡樹。」兔子笑得在地上打滾,一口就答應了。',
+'比賽開始,兔子一下子就跑得不見蹤影。跑到半路,牠回頭一看,烏龜還只是遠遠的一個小點點。「我先睡個午覺好了。」兔子躺在樹蔭下,舒舒服服地閉上眼睛。',
+'烏龜沒有停下來。一步、一步、又一步,牠經過了草地,經過了小溪,也經過了正在打呼的兔子。',
+'等兔子醒來的時候,太陽已經快下山了。牠拚命往前衝,卻看見烏龜已經站在大橡樹下,森林裡的動物們正在為烏龜拍手。'],m:'慢慢來,但不放棄,也能走到終點。'},
+{id:'lion-mouse',t:'獅子與老鼠',src:'伊索寓言',yr:'古希臘',p:[
+'一隻大獅子正在樹下睡覺,一隻小老鼠不小心從牠的鼻子上跑過去。獅子醒了,一掌就把小老鼠按住。',
+'「請放了我吧!」小老鼠發抖地說,「有一天,我也許可以幫上你的忙。」獅子覺得好好笑:這麼小的老鼠,能幫什麼忙呢?不過牠還是把爪子鬆開了。',
+'過了幾天,獅子在森林裡掉進獵人的大網子。牠用力掙扎,網子卻越纏越緊,只能大聲吼叫。',
+'小老鼠聽見了吼聲,趕快跑過來。牠用小小的牙齒,一根一根咬斷繩子,咬了好久好久,終於咬出一個大洞。',
+'獅子從網子裡鑽出來,低頭對小老鼠說:「謝謝你。原來小小的朋友,也有大大的力量。」從此以後,牠們成了好朋友。'],m:'不要因為別人小,就小看他。'},
+{id:'wind-sun',t:'北風與太陽',src:'伊索寓言',yr:'古希臘',p:[
+'有一天,北風和太陽在天上爭吵,都說自己的力氣比較大。這時,路上走來一個穿著厚外套的旅人。',
+'「誰能讓他把外套脫下來,誰就贏。」北風說完,呼——地吹起一陣大風。',
+'風越吹越大,樹葉都飛走了。可是旅人覺得好冷,反而把外套抓得更緊、拉得更牢。北風吹到沒力氣,只好停下來。',
+'輪到太陽了。太陽什麼也沒說,只是從雲後面走出來,暖暖地照著大地。',
+'旅人覺得越來越暖和,擦擦額頭上的汗,把外套脫下來,坐在樹下休息。北風這才明白,溫柔有時候比用力更有用。'],m:'溫和的方法,常常比強迫更能打動人。'},
+{id:'ant-grasshopper',t:'螞蟻與蚱蜢',src:'伊索寓言',yr:'古希臘',p:[
+'夏天的草原又熱又亮。蚱蜢整天唱歌、跳舞,看見螞蟻們扛著麥粒走來走去,就問:「天氣這麼好,你們怎麼不休息?」',
+'「我們在準備冬天的食物。」螞蟻說。蚱蜢搖搖頭:「冬天還早呢!」又繼續唱牠的歌。',
+'秋天過去,冬天來了。白雪蓋住了草原,蚱蜢找不到一點吃的,又冷又餓,只好去敲螞蟻家的門。',
+'螞蟻們打開門,看見發抖的蚱蜢。牠們想了想,還是分了一點麥粒給牠,讓牠在溫暖的洞裡過夜。',
+'蚱蜢吃飽了,小聲地說:「明年夏天,我一邊唱歌,也一邊幫你們搬食物。」螞蟻們笑了:「那你唱歌,我們搬起來會更有力氣。」'],m:'玩樂很好,也要為以後做準備。'},
+{id:'town-country-mouse',t:'城市老鼠與鄉下老鼠',src:'伊索寓言',yr:'古希臘',p:[
+'鄉下老鼠請城市老鼠來家裡玩,端出豆子、麥粒和一點乳酪。城市老鼠吃了兩口就說:「這太簡單了,來城裡看看我的生活吧!」',
+'城裡的大房子裡,桌上擺滿蛋糕、水果和香香的麵包。鄉下老鼠看得眼睛都亮了。',
+'可是牠們才剛咬一口,門就砰地打開,一隻大貓衝了進來!兩隻老鼠嚇得躲進牆洞,心臟怦怦跳個不停。',
+'等貓走了,牠們又出來吃,沒多久,狗又汪汪叫著跑過來。這一晚,牠們一直在跑、一直在躲。',
+'天亮的時候,鄉下老鼠說:「謝謝你的招待,我還是回家吃我的豆子吧。安安靜靜、不用害怕的晚餐,對我來說最香。」'],m:'平安自在的生活,比豪華更珍貴。'},
+{id:'star-money',t:'星星銀幣',src:'格林童話',yr:'1812',p:[
+'從前有一個小女孩,她沒有家,只有身上穿的衣服和手裡的一小塊麵包。但她的心非常善良。',
+'路上,一個餓肚子的老爺爺向她要吃的,她把麵包全給了他。後來,一個冷得發抖的孩子說頭好冷,她就把帽子送給他。',
+'她又遇到一個沒有外套的孩子,便把外套脫下來給他;再遇到一個孩子,她把裙子也送了出去。',
+'天黑了,她走進森林,身上只剩一件小小的襯衣。這時,又有一個孩子需要幫忙,她想:「天這麼黑,沒有人看得見我。」於是連襯衣也送了出去。',
+'就在這時候,天上的星星一顆一顆落下來,變成閃閃發亮的銀幣。小女孩身上也多了一件柔軟的新衣服。她收起銀幣,從此再也不用挨餓受凍。'],m:'真心付出的善良,會被溫柔地記住。'},
+{id:'elves-shoemaker',t:'小精靈和鞋匠',src:'格林童話',yr:'1812',p:[
+'有一個認真的鞋匠,日子越來越窮,最後只剩下夠做一雙鞋的皮革。晚上,他把皮革剪好放在桌上,打算明天早上再縫。',
+'第二天一早,桌上竟然擺著一雙做好的鞋子,針腳又細又整齊!客人看了好喜歡,付了很多錢買走。',
+'鞋匠用這些錢買了更多皮革。每天晚上剪好,每天早上就有新鞋子。他的店越來越熱鬧。',
+'有一晚,鞋匠和太太躲在門後偷看,發現原來是兩個光著身子的小精靈,跳上桌子,叮叮咚咚地縫個不停。',
+'「他們幫了我們這麼多,天氣又冷。」太太縫了兩件小衣服,鞋匠做了兩雙小鞋子。小精靈穿上新衣,開心地跳著舞從門口離開。從此以後,鞋匠的生意一直都很好。'],m:'受到幫助時,記得說謝謝,也記得回報。'},
+{id:'sweet-porridge',t:'甜粥鍋',src:'格林童話',yr:'1815',p:[
+'一個小女孩和媽媽住在一起,家裡什麼吃的都沒有了。她走進森林,遇到一位老婆婆,送給她一個小鍋子。',
+'「只要你說:『小鍋子,煮吧!』它就會煮出甜甜的小米粥;說:『小鍋子,停吧!』它就會停下來。」',
+'從此,母女倆每天都有熱呼呼的粥可以吃。有一天,小女孩出門了,媽媽餓了,就說:「小鍋子,煮吧!」',
+'粥煮好了,媽媽卻忘了怎麼讓它停下來。粥滿出鍋子,流到廚房、流到街上,整個小鎮都被甜粥淹沒了!',
+'正好小女孩回來了,她大聲說:「小鍋子,停吧!」鍋子馬上停了。後來,想進城的人,都得一路吃著粥才能走進去呢。'],m:'重要的方法,要好好記住。'},
+{id:'ugly-duckling',t:'醜小鴨',src:'安徒生童話',yr:'1843',p:[
+'夏天的池塘邊,鴨媽媽的蛋一顆一顆孵出來了。最後一顆蛋特別大,孵出來的小鴨灰灰的、長得跟大家都不一樣。',
+'其他的鴨子笑牠,雞啄牠,連小孩也追著牠跑。醜小鴨好難過,只好離開家,一個人流浪。',
+'秋天到了,牠看見一群雪白的大鳥,張開美麗的翅膀飛向南方。醜小鴨看得好入迷,心裡說不出地想念牠們。',
+'冬天好冷好長,醜小鴨躲在蘆葦裡,一天一天地撐過去。',
+'春天來了,牠飛到湖面上,低頭看見水裡的倒影:那不是灰灰的小鴨,而是一隻美麗的白天鵝!其他天鵝游過來,溫柔地歡迎牠。牠一點也不驕傲,只覺得好幸福。'],m:'每個人都有自己的樣子,總有一天會找到屬於自己的地方。'},
+{id:'princess-pea',t:'豌豆公主',src:'安徒生童話',yr:'1835',p:[
+'從前有一位王子,想娶一位真正的公主,可是他找遍了全世界,總是不確定誰才是真的。',
+'一個下大雨的晚上,有人敲城堡的門。門外站著一個全身濕透的女孩,她說:「我是一位公主。」',
+'老皇后什麼也沒說,走進客房,在床板上放了一顆小小的豌豆,再疊上二十張床墊和二十床羽毛被。',
+'第二天早上,大家問公主睡得好不好。「一點也不好!」她說,「床底下不知道有什麼硬硬的東西,硌得我全身痠痛。」',
+'隔著那麼多床墊,還感覺得到一顆豌豆,一定是真正的公主了!王子很開心地娶了她,那顆豌豆被放進博物館,據說到現在還在那裡呢。'],m:'這是一個輕鬆好笑的故事,聽完就安心睡吧。'},
+{id:'three-pigs',t:'三隻小豬',src:'英國童話',yr:'1890',p:[
+'三隻小豬長大了,要離開媽媽,各自去蓋自己的房子。',
+'大哥用稻草很快就蓋好了。二哥用木頭,也很快蓋好了。小弟一塊一塊地搬磚頭,花了好多天才蓋好。',
+'一隻大野狼來了。牠呼——地一吹,稻草屋倒了;牠再呼——地一吹,木頭屋也倒了。兩隻小豬趕快跑到小弟的家。',
+'大野狼對著磚頭屋用力吹、用力吹,吹到臉都紅了,房子還是好好的。牠想從煙囪爬下去,卻掉進小豬們燒著熱水的大鍋子,燙得哇哇叫,一溜煙逃走,再也不敢回來。',
+'三隻小豬在溫暖的磚頭屋裡,一起吃晚餐,一起唱歌,一起睡覺。'],m:'用心做好的事,能保護自己和家人。'},
+{id:'three-bears',t:'金髮女孩與三隻熊',src:'英國童話',yr:'1837',p:[
+'森林裡有一間小屋,住著熊爸爸、熊媽媽和熊寶寶。一天早上,粥太燙了,牠們決定先出去散步。',
+'一個金頭髮的小女孩走進屋裡。她嚐了熊爸爸的粥,太燙;熊媽媽的粥,太涼;熊寶寶的粥,剛剛好,她一口氣全吃光了。',
+'她坐了熊爸爸的椅子,太硬;熊媽媽的椅子,太軟;熊寶寶的椅子剛剛好,可是——喀啦!椅子被坐壞了。',
+'她上樓躺上熊寶寶的小床,剛剛好,就呼呼睡著了。三隻熊回家,熊寶寶哭著說:「有人吃了我的粥,還坐壞了我的椅子!」',
+'牠們在樓上找到睡著的女孩。女孩醒來嚇了一跳,趕快說:「對不起!」然後跑回家。從那天起,她再也不隨便進別人的家,而熊寶寶也得到一張新椅子。'],m:'去別人家要先問過,做錯事要說對不起。'}
+];
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const split=t=>t.match(/[^。!?]+[。!?]+」?|[^。!?]+$/g)||[t];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// stars
+{let h='';for(let i=0;i<38;i++){const x=(i*97)%640,y=(i*53)%220+8,s=3+(i%4)*2;h+=`<use href="#st" x="${x}" y="${y}" width="${s}" height="${s}" class="${i%3?'':'twinkle'}" style="animation-delay:${(i%5)*.6}s"/>`}$('stars').innerHTML=h}
+
+// shelf
+let filter='全部';
+const cats=['全部',...Object.keys(C)];
+const drawChips=()=>{$('chips').innerHTML=cats.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${c===filter}">${esc(c)}</button>`).join('')};
+const mins=s=>Math.max(2,Math.round(s.p.join('').length/180));
+const drawGrid=()=>{$('grid').innerHTML=S.filter(s=>filter==='全部'||s.src===filter).map(s=>`<button class="card" data-id="${s.id}"><span class="tile" style="background:${C[s.src]}">${esc(s.t[0])}</span><span><b>${esc(s.t)}</b><small>${esc(s.src)}・約 ${mins(s)} 分鐘</small></span></button>`).join('')};
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;filter=b.dataset.c;drawChips();drawGrid()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('.card');if(b)open(b.dataset.id)});
+drawChips();drawGrid();
+
+// reader
+let cur=null,page=0,fs=store.get('fs',22);
+const pagesEl=$('pages');
+const setFs=v=>{fs=Math.min(34,Math.max(16,v));pagesEl.style.setProperty('--fs',fs+'px');store.set('fs',fs)};
+setFs(fs);
+const open=(id,startPage=0)=>{
+  const s=S.find(x=>x.id===id);if(!s)return;
+  stopSpeak();cur=s;
+  $('rt').textContent=s.t;
+  const i=S.indexOf(s),nx=S[(i+1)%S.length];
+  pagesEl.innerHTML=s.p.map((t,k)=>`<section class="page"><div>${split(t).map(x=>`<span class="s">${esc(x)}</span>`).join('')}${k===0?`<p class="src">原著:${esc(s.src)}(${esc(s.yr)})・公有領域</p>`:''}</div></section>`).join('')+
+    `<section class="page"><div class="end"><h4>故事說完了</h4><p class="moral">${esc(s.m)}</p><p>晚安,好夢。</p><button class="btn" id="again">再聽一次</button> <button class="btn main" data-next="${nx.id}">下一個:${esc(nx.t)}</button></div></section>`;
+  $('dots').innerHTML=s.p.concat(['']).map(()=>'<i></i>').join('');
+  $('reader').classList.add('on');document.body.style.overflow='hidden';
+  if(location.hash!=='#'+id)history.replaceState(null,'','#'+id);
+  store.set('last',id);updCont();
+  refreshRec();
+  requestAnimationFrame(()=>go(startPage,'auto'));
+};
+const close=()=>{stopSpeak();$('reader').classList.remove('on');document.body.style.overflow='';history.replaceState(null,'',location.pathname+location.search)};
+const count=()=>pagesEl.children.length;
+const go=(n,b='smooth')=>{n=Math.max(0,Math.min(count()-1,n));pagesEl.scrollTo({left:n*pagesEl.clientWidth,behavior:b});setPage(n)};
+const setPage=n=>{page=n;[...$('dots').children].forEach((d,k)=>d.classList.toggle('on',k===n));$('prev').disabled=n===0;$('next').disabled=n===count()-1};
+pagesEl.addEventListener('scroll',()=>{const n=Math.round(pagesEl.scrollLeft/pagesEl.clientWidth);if(n!==page)setPage(n)},{passive:true});
+pagesEl.addEventListener('click',e=>{if(e.target.id==='again'){go(0)}const n=e.target.closest('[data-next]');if(n)open(n.dataset.next)});
+$('prev').onclick=()=>{go(page-1);restart()};$('next').onclick=()=>{go(page+1);restart()};
+$('back').onclick=close;$('fsm').onclick=()=>setFs(fs-2);$('fsp').onclick=()=>setFs(fs+2);
+document.addEventListener('keydown',e=>{if(!$('reader').classList.contains('on'))return;if(e.key==='ArrowRight')go(page+1);if(e.key==='ArrowLeft')go(page-1);if(e.key==='Escape')close()});
+window.addEventListener('resize',()=>{if(cur)go(page,'auto')});
+
+// speech: sentence by sentence, highlighted, auto page turn
+const syn=('speechSynthesis' in window)?window.speechSynthesis:null;
+let speaking=false,si=0,started=false,dog=null,voices=[],tok=0;
+const rates=[[.75,'慢'],[.95,'正常']];let ri=store.get('ri',0);
+const showRate=()=>{$('rate').textContent='語速:'+rates[ri][1]};showRate();
+$('rate').onclick=()=>{ri=(ri+1)%rates.length;store.set('ri',ri);showRate()};
+const loadV=()=>{try{voices=syn.getVoices()||[]}catch(e){voices=[]}};
+if(syn){loadV();try{syn.addEventListener('voiceschanged',loadV)}catch(e){syn.onvoiceschanged=loadV}}
+const voice=()=>{if(!voices.length)loadV();return voices.find(x=>/zh[-_]TW/i.test(x.lang))||voices.find(x=>/zh[-_](HK|Hant)/i.test(x.lang))||voices.find(x=>/^(zh|cmn)/i.test(x.lang))||null};
+const help=msg=>{const h=$('help');if(!msg){h.classList.remove('on');return}h.innerHTML=msg;h.classList.add('on')};
+const NOSUP='<b>這個畫面不支援手機語音。</b>兩個辦法:① 用 <b>Safari</b> 或 <b>Chrome</b> 開啟這一頁再按 ▶;② 按上方「放入錄音」,放一段你自己錄的聲音,一定播得出來。';
+const QUIET='<b>沒有聽到聲音嗎?</b>① 把音量調大、關掉 iPhone 側邊靜音鍵;② 用 <b>Safari</b> 或 <b>Chrome</b> 開啟這一頁;③ 還是不行,就按上方「放入錄音」,放你自己錄的故事聲音。';
+const sents=()=>[...pagesEl.children[page].querySelectorAll('.s')];
+const mark=()=>{pagesEl.querySelectorAll('.s.now').forEach(x=>x.classList.remove('now'));const l=sents();if(l[si]){l[si].classList.add('now');l[si].scrollIntoView({block:'nearest'})}};
+const say=t=>{
+  const my=tok,u=new SpeechSynthesisUtterance(t);u.lang='zh-TW';u.rate=rates[ri][0];u.pitch=1.05;const v=voice();if(v)u.voice=v;
+  u.onstart=()=>{started=true;clearTimeout(dog);help('')};
+  u.onend=()=>{if(speaking&&my===tok)nextSent()};
+  u.onerror=e=>{if(speaking&&e.error!=='interrupted'&&e.error!=='canceled'){stopSpeak();help(QUIET)}};
+  syn.speak(u);
+};
+const speakNow=()=>{
+  if(!speaking||!cur)return;
+  if(page>=cur.p.length){say(`故事說完了。${cur.m}晚安,好夢。`);si=99;return}
+  const l=sents();if(!l[si]){nextSent();return}
+  mark();say(l[si].textContent);
+};
+const nextSent=()=>{
+  if(!speaking)return;
+  if(page>=cur.p.length){stopSpeak();return}
+  si++;
+  if(si<sents().length){speakNow();return}
+  si=0;go(page+1);setTimeout(speakNow,600);
+};
+const setBtn=on=>{$('speak').setAttribute('aria-pressed',on);$('sp').textContent=on?'■':'▶';$('spl').textContent=on?'停止':(hasRec?'播放錄音':'唸給我聽')};
+const stopSpeak=()=>{speaking=false;tok++;clearTimeout(dog);try{player.pause()}catch(e){}relock();try{syn&&(syn.speaking||syn.pending)&&syn.cancel()}catch(e){}setBtn(false);pagesEl.querySelectorAll('.s.now').forEach(x=>x.classList.remove('now'))};
+$('speak').onclick=()=>{
+  if(speaking){stopSpeak();return}
+  if(hasRec){speaking=true;setBtn(true);help('');try{player.currentTime=0}catch(e){}const p=player.play();if(p&&p.catch)p.catch(()=>{stopSpeak();help('錄音無法播放,請換一個音檔(建議 m4a 或 mp3)。')});return}
+  unlock();
+  if(!syn||typeof SpeechSynthesisUtterance==='undefined'){help(NOSUP);return}
+  speaking=true;started=false;si=0;setBtn(true);
+  try{if(syn.speaking||syn.pending)syn.cancel();if(syn.paused)syn.resume();speakNow()}catch(e){stopSpeak();help(NOSUP);return}
+  clearTimeout(dog);dog=setTimeout(()=>{if(speaking&&!started)help(QUIET)},3000);
+};
+// keep chrome from stalling on long sessions
+setInterval(()=>{try{if(speaking&&syn&&syn.paused)syn.resume()}catch(e){}},5000);
+// iOS: a quietly looping audio element switches the phone to "media" sound,
+// so speech is heard even with the silent switch on
+let keep=null;
+const silentURL=()=>{const n=8000,b=new ArrayBuffer(44+n*2),d=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i))};
+  w(0,'RIFF');d.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,16000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);w(36,'data');d.setUint32(40,n*2,true);
+  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))};
+const unlock=()=>{try{if(!keep){keep=new Audio(silentURL());keep.loop=true;keep.setAttribute('playsinline','')}const p=keep.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
+const relock=()=>{try{keep&&keep.pause()}catch(e){}};
+
+// recordings: parent's own voice or any audio file, kept on this phone
+const mem=new Map();let dbp=null;
+const db=()=>dbp||(dbp=new Promise((ok,no)=>{try{const r=indexedDB.open('bedtime',1);r.onupgradeneeded=()=>r.result.createObjectStore('rec');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}));
+const recGet=async id=>{if(mem.has(id))return mem.get(id);try{const d=await db();return await new Promise(ok=>{const q=d.transaction('rec').objectStore('rec').get(id);q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}};
+const recSet=async(id,blob)=>{mem.set(id,blob);try{const d=await db();d.transaction('rec','readwrite').objectStore('rec').put(blob,id)}catch(e){}};
+const recDel=async id=>{mem.delete(id);try{const d=await db();d.transaction('rec','readwrite').objectStore('rec').delete(id)}catch(e){}};
+const player=new Audio();player.setAttribute('playsinline','');let hasRec=false,recURL='';
+const refreshRec=async()=>{if(!cur)return;const b=await recGet(cur.id);hasRec=!!b;if(recURL)URL.revokeObjectURL(recURL);recURL=b?URL.createObjectURL(b):'';player.src=recURL;$('del').hidden=!hasRec;$('upl').firstChild.textContent=hasRec?'換錄音':'放入錄音';setBtn(false)};
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!cur)return;await recSet(cur.id,f);await refreshRec();help('已放入「'+esc(cur.t)+'」的錄音。按 ▶ 就會播放這段聲音。')};
+$('del').onclick=async()=>{if(!cur)return;stopSpeak();await recDel(cur.id);await refreshRec();help('')};
+player.onended=()=>stopSpeak();
+const restart=()=>{if(!speaking)return;tok++;try{syn.cancel()}catch(e){}si=0;setTimeout(speakNow,350)};
+
+// sleep timer
+const opts=[0,10,20,30];let ti=0,tEnd=0,tick=null;
+const showT=()=>{if(!ti){$('tl').textContent='計時:關';$('timer').setAttribute('aria-pressed','false');return}const left=Math.max(0,Math.ceil((tEnd-Date.now())/60000));$('tl').textContent=`剩 ${left} 分`;$('timer').setAttribute('aria-pressed','true')};
+$('timer').onclick=()=>{ti=(ti+1)%opts.length;clearInterval(tick);if(opts[ti]){tEnd=Date.now()+opts[ti]*60000;tick=setInterval(()=>{if(Date.now()>=tEnd){clearInterval(tick);ti=0;stopSpeak();$('night').classList.add('on')}showT()},15000)}showT()};
+$('wake').onclick=()=>$('night').classList.remove('on');
+
+// home buttons
+const updCont=()=>{const l=S.find(s=>s.id===store.get('last',''));const b=$('cont');if(l){b.hidden=false;b.textContent='再讀一次:'+l.t;b.onclick=()=>open(l.id)}};
+$('rand').onclick=()=>open(S[Math.floor(Math.random()*S.length)].id);
+updCont();
+const fromHash=()=>{const h=location.hash.slice(1);if(h&&S.some(s=>s.id===h))open(h);};
+window.addEventListener('hashchange',fromHash);fromHash();
+}
+</script>
+</body>
+</html>
