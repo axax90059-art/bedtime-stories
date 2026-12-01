@@ -27,7 +27,7 @@ h1{margin:0;font-size:42px;line-height:1.1;color:var(--moon)}
 .big{display:block;width:100%;max-width:440px;margin:0 auto 10px;min-height:66px;border:0;border-radius:20px;background:var(--moon);color:#1b1a33;font-size:23px;font-weight:700}
 .big.alt{background:var(--bg2);color:var(--ink);border:1px solid var(--line);font-size:19px;min-height:56px;font-weight:400}
 .wrap{max-width:920px;margin:0 auto;padding:8px 16px 30px}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 10px}
 .tab{min-height:54px;border-radius:14px;border:1px solid var(--line);background:transparent;font-size:19px}
 .tab[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 .search{width:100%;min-height:54px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);padding:0 16px;font-size:18px;margin-bottom:10px}
@@ -84,6 +84,7 @@ h1{margin:0;font-size:42px;line-height:1.1;color:var(--moon)}
 <main class="wrap">
   <div class="tabs" role="group" aria-label="故事種類">
     <button class="tab" data-k="all" aria-pressed="true">全部</button>
+    <button class="tab" data-k="long" aria-pressed="false">長篇冒險</button>
     <button class="tab" data-k="orig" aria-pressed="false">原創故事</button>
     <button class="tab" data-k="classic" aria-pressed="false">經典童話</button>
   </div>
@@ -123,7 +124,7 @@ h1{margin:0;font-size:42px;line-height:1.1;color:var(--moon)}
 
 <div class="night" id="night"><div><h3>晚安</h3><p>閉上眼睛,做個好夢。</p><button class="big alt" id="wake">再開燈一下</button></div></div>
 
-<script src="stories.js"></script>
+<script src="stories.js?v=20261201L"></script>
 <script>
 {
 var S = window.STORIES || [];
@@ -135,14 +136,15 @@ var st = {
 };
 function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function split(t){ return t.match(/[^。!?！？]+[。!?！？]+」?|[^。!?！？]+$/g) || [t]; }
-function isOrig(s){ return s.src === '晚安原創'; }
+function isOrig(s){ return s.src === '晚安原創' || s.src === '長篇冒險'; }
 
 /* ---------- shelf ---------- */
 var kind = 'all', q = '', shown = 24;
 $('sub').textContent = S.length + ' 個睡前故事,點一下就能聽';
 function list(){
   return S.filter(function(s){
-    if (kind === 'orig' && !isOrig(s)) return false;
+    if (kind === 'long' && s.src !== '長篇冒險') return false;
+    if (kind === 'orig' && s.src !== '晚安原創') return false;
     if (kind === 'classic' && isOrig(s)) return false;
     if (q && (s.t + s.p.join('')).indexOf(q) < 0) return false;
     return true;
@@ -187,7 +189,7 @@ function render(){
   var s = S[cur], n = s.p.length, h;
   if (page < n) {
     h = '<div class="txt">' + split(s.p[page]).map(function(x){ return '<span class="s">' + esc(x) + '</span>'; }).join('') +
-      (page === 0 ? '<p class="tag">' + (isOrig(s) ? '晚安故事屋原創故事' : '經典童話・' + esc(s.src) + '(公有領域)') + '</p>' : '') + '</div>';
+      (page === 0 ? '<p class="tag">' + (s.src === '長篇冒險' ? '晚安故事屋・長篇冒險' : isOrig(s) ? '晚安故事屋原創故事' : '經典童話・' + esc(s.src) + '(公有領域)') + '</p>' : '') + '</div>';
   } else {
     var nx = S[(cur + 1) % S.length];
     h = '<div class="txt end"><h3>故事說完了</h3><p class="moral">' + esc(s.m) + '</p><p>晚安,好夢。</p><button class="big" id="nx">下一個:' + esc(nx.t) + '</button><button class="big alt" id="again">再聽一次</button></div>';
